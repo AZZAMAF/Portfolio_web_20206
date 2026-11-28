@@ -7,7 +7,7 @@ import Icon from '../ui/Icon/index.js'
 // rounded frame, image, maroon arrow button sitting in a notch). While
 // playing, the row drifts on its own: cards come in from the right and leave
 // to the left in an endless loop. It pauses on hover, keyboard focus and an
-// open lightbox. The pause button (and prefers-reduced-motion) swaps it for a
+// open lightbox. There are no buttons; prefers-reduced-motion swaps it for a
 // plain scrollable row with arrows. Hidden until the section and at least one
 // certificate are published.
 
@@ -22,7 +22,7 @@ function Certificates() {
   const intro = sections.certificates_intro
   const [openIndex, setOpenIndex] = useState(null)
   const rowRef = useRef(null)
-  const [stopped, setStopped] = useState(() =>
+  const [stopped] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const moving = !stopped && certificates.length > 1
@@ -53,21 +53,14 @@ function Certificates() {
       <div className="mx-auto max-w-wide px-8 max-lg:px-6 max-xs:px-4">
         <div className="flex items-end justify-between gap-4 max-md:flex-col max-md:items-start">
           <SectionTitle id="certificates-title" label={intro.label} title={intro.title} align="left" titleClassName="normal-case" />
-          {certificates.length > 1 ? (
+          {stopped && certificates.length > 1 ? (
             <div className="mb-2 flex shrink-0 items-center gap-2.5 max-md:mb-1">
-              <button type="button" onClick={() => setStopped((v) => !v)} aria-label={stopped ? 'Play certificates' : 'Pause certificates'} className={ARROW}>
-                <Icon name={stopped ? 'play' : 'pause'} size={15} />
+              <button type="button" onClick={() => step(-1)} aria-label="Previous certificates" className={ARROW}>
+                &larr;
               </button>
-              {stopped ? (
-                <>
-                  <button type="button" onClick={() => step(-1)} aria-label="Previous certificates" className={ARROW}>
-                    &larr;
-                  </button>
-                  <button type="button" onClick={() => step(1)} aria-label="Next certificates" className={ARROW}>
-                    &rarr;
-                  </button>
-                </>
-              ) : null}
+              <button type="button" onClick={() => step(1)} aria-label="Next certificates" className={ARROW}>
+                &rarr;
+              </button>
             </div>
           ) : null}
         </div>

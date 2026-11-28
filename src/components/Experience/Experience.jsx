@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatYears, useContent } from '../../lib/content.jsx'
 import SectionTitle from '../ui/SectionTitle/index.js'
-import Icon from '../ui/Icon/index.js'
 
 const SELECT_EVENT = 'experience:select'
 const AUTOPLAY_MS = 7000
@@ -31,9 +30,9 @@ function Experience() {
   const touchStartX = useRef(null)
   const total = entries.length
 
-  // Autoplay: pauses while hovered or focused, can be stopped with the
-  // pause button (WCAG 2.2.2), and is off for prefers-reduced-motion.
-  const [stopped, setStopped] = useState(prefersReducedMotion)
+  // Autoplay with no buttons: it pauses while hovered or focused and is off
+  // for prefers-reduced-motion. The dots still jump to a slide.
+  const [stopped] = useState(prefersReducedMotion)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const playing = total > 1 && !stopped && !hovered && !focused
@@ -82,6 +81,8 @@ function Experience() {
   const out = leaving ? entries[leaving.index] : null
   const inClass = leaving ? (leaving.dir > 0 ? 'animate-slide-in-right' : 'animate-slide-in-left') : ''
   const outClass = leaving ? (leaving.dir > 0 ? 'animate-slide-out-left' : 'animate-slide-out-right') : ''
+  const textIn = leaving ? (leaving.dir > 0 ? 'animate-text-in-right' : 'animate-text-in-left') : ''
+  const textOut = leaving ? (leaving.dir > 0 ? 'animate-text-out-left' : 'animate-text-out-right') : ''
 
   const onKeyDown = (event) => {
     if (event.key === 'ArrowRight') go(active + 1, 1)
@@ -112,7 +113,7 @@ function Experience() {
         />
 
         <div
-          className="mt-12 grid grid-cols-[minmax(0,607fr)_minmax(0,630fr)] items-start gap-12 rounded-xl max-lg:mt-10 max-lg:grid-cols-1 max-lg:gap-6"
+          className="mt-12 grid grid-cols-[minmax(0,607fr)_minmax(0,630fr)] items-center gap-12 rounded-xl max-lg:mt-10 max-lg:grid-cols-1 max-lg:gap-6"
           role="group"
           aria-roledescription="carousel"
           aria-label={intro.title}
@@ -133,52 +134,23 @@ function Experience() {
           </div>
 
           <div className="flex flex-col" aria-live={playing ? 'off' : 'polite'}>
-            <div className="relative overflow-hidden">
-              {out ? <SlideText key={`out-${out.id}`} entry={out} className={`absolute inset-x-0 top-0 ${outClass}`} hidden /> : null}
-              <SlideText key={`in-${item.id}`} entry={item} className={`relative ${inClass}`} />
+            <div className="relative">
+              {out ? <SlideText key={`out-${out.id}`} entry={out} className={`absolute inset-x-0 top-0 ${textOut}`} hidden /> : null}
+              <SlideText key={`in-${item.id}`} entry={item} className={`relative ${textIn}`} />
             </div>
 
             {total > 1 ? (
-              <div className="mt-8 flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  {entries.map((entry, index) => (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      className={`h-[7px] cursor-pointer rounded-[7px] border-0 p-0 transition-[width,background-color] duration-250 ${index === active ? 'w-[58px] bg-primary' : 'w-[26px] bg-[#888]/20'}`}
-                      aria-label={`${entry.title} (${index + 1} of ${total})`}
-                      aria-current={index === active ? 'true' : undefined}
-                      onClick={() => go(index, index > active ? 1 : -1)}
-                    />
-                  ))}
-                </div>
-                <div className="flex gap-2">
+              <div className="mt-8 flex items-center gap-1.5">
+                {entries.map((entry, index) => (
                   <button
+                    key={entry.id}
                     type="button"
-                    className="flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-transparent text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
-                    aria-label={stopped ? intro.play_label : intro.pause_label}
-                    aria-pressed={stopped}
-                    onClick={() => setStopped((value) => !value)}
-                  >
-                    <Icon name={stopped ? 'play' : 'pause'} size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="size-10 cursor-pointer rounded-full border-2 border-primary bg-transparent text-[24px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
-                    aria-label={intro.prev_label}
-                    onClick={() => go(active - 1, -1)}
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    className="size-10 cursor-pointer rounded-full border-2 border-primary bg-transparent text-[24px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
-                    aria-label={intro.next_label}
-                    onClick={() => go(active + 1, 1)}
-                  >
-                    ›
-                  </button>
-                </div>
+                    className={`h-[7px] cursor-pointer rounded-[7px] border-0 p-0 transition-[width,background-color] duration-250 ${index === active ? 'w-[58px] bg-primary' : 'w-[26px] bg-[#888]/20'}`}
+                    aria-label={`${entry.title} (${index + 1} of ${total})`}
+                    aria-current={index === active ? 'true' : undefined}
+                    onClick={() => go(index, index > active ? 1 : -1)}
+                  />
+                ))}
               </div>
             ) : null}
           </div>

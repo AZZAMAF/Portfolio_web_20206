@@ -63,11 +63,17 @@
   --animate-grid-in: grid-in 300ms ease-out;
   --animate-marquee: marquee 25s linear infinite;
   /* Carousel slides: the new one comes in from the right, the old one
-     leaves to the left (mirrored when going back). */
+     leaves to the left (mirrored when going back). Photos move as one
+     strip; the text only shifts a little and fades, so no half-cut words
+     show up while it changes. */
   --animate-slide-in-right: slide-in-right 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-slide-in-left: slide-in-left 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-slide-out-left: slide-out-left 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-slide-out-right: slide-out-right 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-text-in-right: text-in-right 500ms 150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-text-in-left: text-in-left 500ms 150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-text-out-left: text-out-left 300ms ease-in both;
+  --animate-text-out-right: text-out-right 300ms ease-in both;
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -92,20 +98,36 @@
     to { transform: translateX(-50%); }
   }
   @keyframes slide-in-right {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
   }
   @keyframes slide-in-left {
-    from { transform: translateX(-100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
   }
   @keyframes slide-out-left {
-    from { transform: translateX(0); opacity: 1; }
-    to { transform: translateX(-100%); opacity: 0; }
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
   }
   @keyframes slide-out-right {
-    from { transform: translateX(0); opacity: 1; }
-    to { transform: translateX(100%); opacity: 0; }
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes text-in-right {
+    from { transform: translateX(40px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes text-in-left {
+    from { transform: translateX(-40px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes text-out-left {
+    from { transform: none; opacity: 1; }
+    to { transform: translateX(-40px); opacity: 0; }
+  }
+  @keyframes text-out-right {
+    from { transform: none; opacity: 1; }
+    to { transform: translateX(40px); opacity: 0; }
   }
 }
 
