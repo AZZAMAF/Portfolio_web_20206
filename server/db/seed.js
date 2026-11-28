@@ -186,8 +186,16 @@ export async function seed({ log = console.log } = {}) {
     const realCertificates = certificates.filter((c) => isFilled(c.title))
     let addedCertificates = 0
     for (const [i, c] of realCertificates.entries()) {
-      const { rowCount: exists } = await db.query('SELECT 1 FROM certificates WHERE title = $1', [c.title])
-      if (exists) continue
+      const { rows: found } = await db.query('SELECT id, image_id FROM certificates WHERE title = $1', [c.title])
+      if (found.length) {
+        // An older copy without a picture gets the seeded image and is published.
+        if (!found[0].image_id && c.image) {
+          const imageId = await uploadAsset(db, c.image, c.alt || c.title)
+          await db.query('UPDATE certificates SET image_id = $1, is_published = $2 WHERE id = $3', [imageId, Boolean(c.published), found[0].id])
+          addedCertificates++
+        }
+        continue
+      }
       const imageId = c.image ? await uploadAsset(db, c.image, c.alt || c.title) : null
       await db.query(
         `INSERT INTO certificates (title, issuer, year, image_id, credential_url, is_published, sort_order)
@@ -196,14 +204,17 @@ export async function seed({ log = console.log } = {}) {
       )
       addedCertificates++
     }
-    if (addedCertificates) log(`${addedCertificates} certificates seeded`)
-    // Keep the seeded order: certificates with an image first.
-    for (const [i, c] of realCertificates.entries()) {
-      await db.query('UPDATE certificates SET sort_order = $1 WHERE title = $2', [i + 1, c.title])
+    // Only touch order and visibility when this run added certificates, so
+    // re-running the seed (npm run dev does) never undoes edits from the admin.
+    if (addedCertificates) {
+      log(`${addedCertificates} certificates seeded`)
+      for (const [i, c] of realCertificates.entries()) {
+        await db.query('UPDATE certificates SET sort_order = $1 WHERE title = $2', [i + 1, c.title])
+      }
+      await db.query(
+        "UPDATE sections SET is_published = true WHERE key = 'certificates_intro' AND EXISTS (SELECT 1 FROM certificates WHERE is_published)",
+      )
     }
-    await db.query(
-      "UPDATE sections SET is_published = true WHERE key = 'certificates_intro' AND EXISTS (SELECT 1 FROM certificates WHERE is_published)",
-    )
 
     // ── categories + projects ──
     if (await isEmpty(db, 'categories')) {

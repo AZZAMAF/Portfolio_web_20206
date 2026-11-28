@@ -42,7 +42,7 @@ NODE_ENV=production SESSION_SECRET=dev DATABASE_SSL=false COOKIE_SECURE=false no
 | `npm run lint` | ESLint |
 | `npm test` | Tes integrasi API (butuh DB yang sudah di-migrate dan di-seed) |
 | `npm run db:migrate` | Jalankan migration yang belum jalan |
-| `npm run db:seed` | Isi DB kosong dari `server/db/seed/content.js`; aman dijalankan ulang |
+| `npm run db:seed` | Isi DB dari `server/db/seed/content.js`; aman dijalankan ulang. `npm run dev` otomatis menjalankan migrate + seed dulu |
 | `npm run admin:reset-password -- <email>` | Ganti password admin dari terminal server (FR-31) |
 
 ## Cara kerja konten
