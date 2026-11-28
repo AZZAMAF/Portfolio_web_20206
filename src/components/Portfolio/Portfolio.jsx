@@ -4,11 +4,17 @@ import Icon from '../ui/Icon/index.js'
 import silverStars from '../../assets/image 303.png'
 
 // Picture cards from Figma "Desktop - 9": the project mockup fills a rounded
-// card and a maroon arrow sits in a notch at the bottom-right corner (the
-// notch is the page-coloured ring around the arrow). 4 columns on desktop.
-const CARD_IMAGE = 'block aspect-[305/317] overflow-hidden rounded-[28px] shadow-[0_3px_20px_rgba(0,0,0,0.05)] max-xs:rounded-[18px]'
+// card and a maroon arrow sits in a notch at the bottom-right corner. The
+// notch is a page-coloured block with a round inner corner, plus two small
+// fillets so the card edges curve into it. 4 columns on desktop.
+const CARD =
+  'group relative block [--arrow:84px] [--gap:14px] [--fillet:16px] max-lg:[--arrow:68px] max-lg:[--gap:11px] max-lg:[--fillet:12px] max-xs:[--arrow:48px] max-xs:[--gap:7px] max-xs:[--fillet:9px]'
+const CARD_IMAGE =
+  'block aspect-[305/317] overflow-hidden rounded-[28px] shadow-[0_3px_20px_rgba(0,0,0,0.05)] max-xs:rounded-[18px]'
+const NOTCH =
+  "pointer-events-none absolute right-0 bottom-0 size-[calc(var(--arrow)+var(--gap))] rounded-tl-[calc(var(--arrow)/2+var(--gap))] bg-bg before:absolute before:right-full before:bottom-0 before:size-(--fillet) before:bg-[radial-gradient(circle_at_0_0,transparent_var(--fillet),var(--color-bg)_var(--fillet))] before:content-[''] after:absolute after:right-0 after:bottom-full after:size-(--fillet) after:bg-[radial-gradient(circle_at_0_0,transparent_var(--fillet),var(--color-bg)_var(--fillet))] after:content-['']"
 const ARROW =
-  'absolute right-0 bottom-0 flex size-[84px] items-center justify-center rounded-full bg-primary text-white ring-[10px] ring-bg transition-colors duration-200 group-hover:bg-primary-dark max-lg:size-[68px] max-lg:ring-8 max-xs:size-[48px] max-xs:ring-[6px] max-xs:[&_svg]:size-5'
+  'absolute right-0 bottom-0 flex size-(--arrow) items-center justify-center rounded-full bg-primary text-white transition-colors duration-200 group-hover:bg-primary-dark max-lg:[&_svg]:size-8 max-xs:[&_svg]:size-6'
 
 const ALL = 'all'
 const projectLink = (project) => project.liveUrl || project.repoUrl || project.figmaUrl
@@ -98,19 +104,20 @@ function ProjectCard({ project }) {
     </span>
   )
 
-  if (!link) return <div className="relative">{picture}</div>
+  if (!link) return <div className={CARD}>{picture}</div>
 
   return (
     <a
       href={link}
       target="_blank"
       rel="noreferrer"
-      className="group relative block transition-transform duration-250 hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:hover:translate-y-0"
+      className={`${CARD} transition-transform duration-250 hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:hover:translate-y-0`}
       aria-label={`${project.title}${project.summary ? `: ${project.summary}` : ''}`}
     >
       {picture}
+      <span className={NOTCH} aria-hidden="true" />
       <span className={ARROW} aria-hidden="true">
-        <Icon name="arrowUpRight" size={30} />
+        <Icon name="arrowUpRight" size={40} />
       </span>
     </a>
   )
