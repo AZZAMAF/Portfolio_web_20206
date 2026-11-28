@@ -9,7 +9,7 @@ function Marquee() {
   const repeatedItems = [...marqueeItems, ...marqueeItems]
 
   return (
-    <div className="relative z-10 -mt-[60px] w-full max-lg:-mt-8" aria-label="Services highlights">
+    <div className="relative z-10 -mt-[40px] w-full max-lg:-mt-8" aria-label="Services highlights">
       <div className="group -ml-[5vw] w-[110vw] -rotate-2 overflow-hidden bg-primary py-4">
         <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
           {/* Primary loop group */}

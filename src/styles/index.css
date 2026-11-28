@@ -15,7 +15,7 @@
   --color-surface: #fbf3e2;
   --color-accent: #fdb600;
   --color-ink: #2d3a5c;
-  --color-bg: #ffffff;
+  --color-bg: #fffcf4; /* page background (Figma "Desktop - 9") */
   --color-text: #1f1f1f;
   --color-heading: #000000; /* pure black display headings */
   --color-cream: #fcf6e5; /* featured service number, text on maroon */
@@ -32,6 +32,7 @@
   --font-body: "Urbanist", sans-serif;
   --font-sans: "Inter", sans-serif; /* card copy, filter chips */
   --font-label: "Jost", sans-serif; /* kickers and dates */
+  --font-quote: "Crimson Text", serif; /* hero tagline */
 
   /* ── Radii ── */
   --radius-pill: 999px;

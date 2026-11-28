@@ -4,12 +4,12 @@ import { selectExperience } from '../Experience/index.js'
 // The middle card is featured (maroon) by default. Hovering any card gives
 // it the featured style and returns the middle card to the outline style.
 const CARD =
-  'group/card relative min-h-[354px] overflow-hidden border-2 px-[29px] pt-[84px] pb-8 transition-colors duration-250 hover:border-[#d9d9d9] hover:bg-primary hover:text-white max-lg:min-h-0 max-lg:px-6 max-lg:pt-[72px] max-lg:pb-7 max-xs:px-5 max-xs:pt-[60px] max-xs:pb-6'
-const CARD_OUTLINE = 'border-border-soft bg-bg text-heading'
+  'group/card relative min-h-[354px] overflow-hidden rounded-[25px] border-2 px-[29px] pt-[84px] pb-8 transition-colors duration-250 hover:border-[#d9d9d9] hover:bg-primary hover:text-white max-lg:min-h-0 max-lg:px-6 max-lg:pt-[72px] max-lg:pb-7 max-xs:px-5 max-xs:pt-[60px] max-xs:pb-6'
+const CARD_OUTLINE = 'border-[#d9d9d9] bg-cream text-heading'
 const CARD_FEATURED =
-  'border-[#d9d9d9] bg-primary text-white group-hover/grid:not-hover:border-border-soft group-hover/grid:not-hover:bg-bg group-hover/grid:not-hover:text-heading'
+  'border-[#d9d9d9] bg-primary text-white group-hover/grid:not-hover:bg-cream group-hover/grid:not-hover:text-heading'
 const NUMBER =
-  'absolute -top-[5px] right-[30px] font-display text-[120px] leading-[1.1] font-bold tracking-[-0.015em] transition-colors duration-250 group-hover/card:text-cream max-lg:text-[96px] max-xs:right-5 max-xs:text-[80px]'
+  'absolute top-[14px] right-[30px] font-display text-[100px] leading-[1.1] font-bold tracking-[-0.015em] transition-colors duration-250 group-hover/card:text-cream max-lg:text-[96px] max-xs:right-5 max-xs:text-[80px]'
 const NUMBER_OUTLINE = 'text-primary'
 const NUMBER_FEATURED = 'text-cream group-hover/grid:group-[:not(:hover)]/card:text-primary'
 
