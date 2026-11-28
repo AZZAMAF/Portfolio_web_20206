@@ -94,7 +94,7 @@ export async function seed({ log = console.log } = {}) {
       },
       about: { title: about.title, text: about.text },
       services_intro: { see_more_label: servicesSection.seeMoreLabel },
-      certificates_intro: { label: 'Achievements', title: 'Certificates', close_label: 'Close' },
+      certificates_intro: { label: 'Credentials', title: 'My Certificates', scroll_label: 'Scroll', close_label: 'Close' },
       experience_intro: {
         label: experienceSection.label,
         title: experienceSection.title,
@@ -135,11 +135,9 @@ export async function seed({ log = console.log } = {}) {
     }
     for (const [key, value] of Object.entries(sections)) {
       const parsed = sectionSchemas[key].parse(value)
-      // Certificates stay hidden until real certificates are added.
-      const published = key !== 'certificates_intro'
       await db.query(
         'INSERT INTO sections (key, content, is_published) VALUES ($1, $2, $3) ON CONFLICT (key) DO NOTHING',
-        [key, parsed, published],
+        [key, parsed, true],
       )
     }
     log('sections seeded')
@@ -183,15 +181,17 @@ export async function seed({ log = console.log } = {}) {
       log(`${services.length} services seeded`)
     }
 
-    // ── certificates: all placeholders today, nothing to import ──
+    // ── certificates (published as text cards; the section is shown with them) ──
     const realCertificates = certificates.filter((c) => isFilled(c.title))
     if (realCertificates.length && (await isEmpty(db, 'certificates'))) {
       for (const [i, c] of realCertificates.entries()) {
         await db.query(
-          'INSERT INTO certificates (title, issuer, year, credential_url, is_published, sort_order) VALUES ($1, $2, $3, $4, false, $5)',
+          'INSERT INTO certificates (title, issuer, year, credential_url, is_published, sort_order) VALUES ($1, $2, $3, $4, true, $5)',
           [c.title, c.issuer, Number(c.year) || null, c.link || null, i + 1],
         )
       }
+      await db.query("UPDATE sections SET is_published = true WHERE key = 'certificates_intro'")
+      log(`${realCertificates.length} certificates seeded`)
     }
 
     // ── categories + projects (drafts until they have a link) ──

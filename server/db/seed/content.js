@@ -68,21 +68,16 @@ export const services = [
   },
 ];
 
+// From the "Sertifikasi" list in the Figma file. Years and credential
+// links are filled in from the admin.
 export const certificates = [
-  {
-    title: "TODO: certificate title",
-    issuer: "TODO: issuer",
-    year: "TODO",
-    image: "",
-    link: "",
-  },
-  {
-    title: "TODO: certificate title",
-    issuer: "TODO: issuer",
-    year: "TODO",
-    image: "",
-    link: "",
-  },
+  { title: "Foundations of User Experience (UX) Design", issuer: "Google", year: "", image: "", link: "" },
+  { title: "Start the UX Design Process: Empathize, Define & Ideate", issuer: "Google", year: "", image: "", link: "" },
+  { title: "UI/UX Design Mastery", issuer: "Skilvul", year: "", image: "", link: "" },
+  { title: "Google UX Design Professional Certificate", issuer: "Google", year: "", image: "", link: "" },
+  { title: "UI/UX Professional Academy", issuer: "Digital Talent Scholarship KOMINFO", year: "", image: "", link: "" },
+  { title: "Design Thinking", issuer: "IBM", year: "", image: "", link: "" },
+  { title: "TOEIC, score 805", issuer: "ETS", year: "", image: "", link: "" },
 ];
 
 export const experience = [

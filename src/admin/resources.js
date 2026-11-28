@@ -20,7 +20,7 @@ export const RESOURCES = [
   {
     key: 'certificates',
     title: 'Certificates',
-    hint: 'Draft boleh tanpa gambar; gambar wajib saat publish. Section Certificates juga harus di-publish di menu Sections.',
+    hint: 'Gambar opsional: kalau diisi, kartu bisa diklik untuk melihat sertifikatnya. Section Certificates juga harus di-publish di menu Teks section.',
     summary: (r) => `${r.title} · ${r.issuer}${r.year ? ` · ${r.year}` : ''}`,
     fields: [
       { name: 'title', label: 'Judul', max: 120 },

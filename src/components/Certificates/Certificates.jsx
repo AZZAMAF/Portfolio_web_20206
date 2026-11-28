@@ -3,8 +3,16 @@ import { useContent } from '../../lib/content.jsx'
 import SectionTitle from '../ui/SectionTitle/index.js'
 import Icon from '../ui/Icon/index.js'
 
-// PRD v2.1: MVP uses a grid (slider layout is "later"). Hidden until the
-// section is published and at least one certificate is published.
+// Figma "My Certificates" (Section 5. Credentials): a horizontal row of
+// cream cards with an icon, title, issuer and year. A card opens the
+// certificate image in a lightbox when one is set, or the credential link.
+// Hidden until the section and at least one certificate are published.
+
+const ICONS = ['award', 'shield', 'star']
+const ICON_TONES = ['bg-accent/20 text-[#a07400]', 'bg-primary/10 text-primary']
+const CARD =
+  'flex h-full w-[280px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[#e2d8c6] bg-surface p-[17px] text-left shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-[border-color,transform] duration-200 max-md:w-[240px]'
+const CARD_ACTIVE = 'cursor-pointer hover:-translate-y-1 hover:border-primary'
 
 function Certificates() {
   const { certificates, sections } = useContent()
@@ -14,45 +22,76 @@ function Certificates() {
   if (!intro || certificates.length === 0) return null
 
   return (
-    <section id="certificates" className="w-full px-8 pt-10 pb-24 max-lg:px-6 max-lg:pb-16 max-xs:px-4" aria-labelledby="certificates-title">
-      <div className="mx-auto max-w-wide">
-        <SectionTitle id="certificates-title" label={intro.label} title={intro.title} />
-        <ul className="mt-14 grid grid-cols-3 gap-8 max-lg:mt-10 max-lg:grid-cols-2 max-lg:gap-6 max-md:grid-cols-1">
-          {certificates.map((cert, index) => (
-            <li key={cert.id}>
-              <button
-                type="button"
-                className="group flex w-full cursor-pointer flex-col overflow-hidden rounded-card border-2 border-border-soft bg-bg text-left transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-primary"
-                aria-haspopup="dialog"
-                onClick={() => setOpenIndex(index)}
-              >
-                <span className="block aspect-[4/3] w-full overflow-hidden bg-surface">
-                  <img
-                    src={cert.image.url}
-                    alt={cert.image.alt}
-                    width={cert.image.width ?? undefined}
-                    height={cert.image.height ?? undefined}
-                    loading="lazy"
-                    className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </span>
-                <span className="flex flex-col gap-1 p-5">
-                  <span className="font-display text-[22px] leading-[1.3] font-bold text-heading">{cert.title}</span>
-                  <span className="font-label text-[15px] font-medium tracking-[0.04em] text-muted uppercase">
-                    {[cert.issuer, cert.year].filter(Boolean).join(' · ')}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+    <section id="certificates" className="w-full scroll-mt-20 pt-10 pb-24 max-lg:pb-16" aria-labelledby="certificates-title">
+      <div className="mx-auto max-w-wide px-8 max-lg:px-6 max-xs:px-4">
+        <div className="flex items-end justify-between gap-4">
+          <SectionTitle
+            id="certificates-title"
+            label={intro.label}
+            title={intro.title}
+            align="left"
+            titleClassName="normal-case"
+          />
+          {intro.scroll_label ? (
+            <span className="mb-3 flex shrink-0 items-center gap-1 font-body text-[16px] font-medium text-[#554243] max-md:mb-1 max-md:text-[12px]" aria-hidden="true">
+              {intro.scroll_label} <span className="text-[1.25em] leading-none">&rarr;</span>
+            </span>
+          ) : null}
+        </div>
       </div>
+      <ul className="mx-auto mt-10 flex max-w-wide snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-8 px-8 pt-1 pb-3 max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4">
+        {certificates.map((cert, index) => (
+          <li key={cert.id} className="flex">
+            <CertificateCard cert={cert} index={index} onOpen={() => setOpenIndex(index)} />
+          </li>
+        ))}
+      </ul>
 
       {openIndex !== null ? (
         <Lightbox cert={certificates[openIndex]} closeLabel={intro.close_label} onClose={() => setOpenIndex(null)} />
       ) : null}
     </section>
   )
+}
+
+function CertificateCard({ cert, index, onOpen }) {
+  const body = (
+    <>
+      <span className="flex flex-col gap-1">
+        <span className={`flex size-9 items-center justify-center rounded-full ${ICON_TONES[index % ICON_TONES.length]}`} aria-hidden="true">
+          <Icon name={ICONS[index % ICONS.length]} size={17} />
+        </span>
+        <span className="pt-1.5 font-display text-[18px] leading-[1.35] font-semibold text-primary max-md:text-[16px]">{cert.title}</span>
+        <span className="font-body text-[14px] leading-[1.5] text-[#554243] max-md:text-[12px]">{cert.issuer}</span>
+      </span>
+      <span className="mt-4 flex min-h-[29px] items-center justify-between border-t border-[#e2d8c6]/60 pt-[11px]">
+        {cert.year ? (
+          <span className="rounded-full bg-[#fff9ee] px-2.5 py-0.5 font-body text-[12px] font-medium text-[#1e1b11]">{cert.year}</span>
+        ) : (
+          <span />
+        )}
+        {cert.image || cert.credentialUrl ? (
+          <Icon name={cert.image ? 'arrowUpRight' : 'link'} size={16} className="text-[#554243]" />
+        ) : null}
+      </span>
+    </>
+  )
+
+  if (cert.image) {
+    return (
+      <button type="button" className={`${CARD} ${CARD_ACTIVE}`} aria-haspopup="dialog" onClick={onOpen}>
+        {body}
+      </button>
+    )
+  }
+  if (cert.credentialUrl) {
+    return (
+      <a href={cert.credentialUrl} target="_blank" rel="noreferrer" className={`${CARD} ${CARD_ACTIVE} no-underline`}>
+        {body}
+      </a>
+    )
+  }
+  return <div className={CARD}>{body}</div>
 }
 
 /**

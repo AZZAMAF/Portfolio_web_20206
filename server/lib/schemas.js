@@ -38,6 +38,7 @@ export const sectionSchemas = {
   certificates_intro: z.object({
     label: optionalText(40),
     title: text(60),
+    scroll_label: optionalText(30),
     close_label: text(30),
   }),
   experience_intro: z.object({

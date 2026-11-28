@@ -45,7 +45,8 @@ describe('public', () => {
     assert.ok(body.site.heroPortrait.url.endsWith('.webp'))
     assert.equal(body.site.whatsappUrl, 'https://wa.me/6281319329015')
     assert.ok(body.experiences.every((e) => e.startDate), 'drafts without a date stay hidden')
-    assert.equal(body.sections.certificates_intro, undefined, 'unpublished section is left out')
+    assert.ok(body.sections.certificates_intro, 'certificates section is published')
+    assert.ok(body.certificates.length >= 1, 'seeded certificates are published as text cards')
   })
 
   test('no template leftovers in seeded content', async () => {
