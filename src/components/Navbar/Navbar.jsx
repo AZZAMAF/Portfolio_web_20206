@@ -19,7 +19,7 @@ const NAV_LINK =
 const NAV_LINK_ACTIVE = 'bg-white font-semibold text-primary'
 const NAV_LINK_IDLE = 'font-medium text-white hover:bg-white/15'
 const MOBILE_LINK =
-  'block rounded-pill px-4 py-3 font-body text-[16px] transition-colors duration-200 focus-visible:outline-primary focus-visible:outline-offset-2'
+  'block rounded-xl border px-4 py-3 text-center font-label text-[16px] transition-colors duration-200 focus-visible:outline-white focus-visible:outline-offset-2'
 const BAR = 'block h-0.5 w-full rounded-[2px] bg-white transition-[transform,opacity] duration-200 motion-reduce:transition-none'
 
 const SECTION_IDS = ['home', 'about', 'service', 'certificates', 'experience', 'project', 'contact']
@@ -117,9 +117,9 @@ function Navbar() {
   const rightItems = navItems.slice(3)
 
   return (
-    <header className="pointer-events-none sticky top-4 z-100 flex w-full justify-center max-md:top-2.5">
-      <div className="pointer-events-auto relative w-[85%] max-w-content max-xl:w-[92%] max-md:w-[calc(100%-32px)]">
-        <nav className="pointer-events-auto flex h-14 w-full items-center justify-between rounded-pill bg-primary px-2 shadow-[0_8px_28px_rgba(122,34,48,0.28)]" aria-label="Main">
+    <header className="pointer-events-none sticky top-4 z-100 flex w-full justify-center max-md:top-0">
+      <div className="pointer-events-auto relative w-[85%] max-w-content max-xl:w-[92%] max-md:w-full">
+        <nav className="pointer-events-auto flex h-14 w-full items-center justify-between rounded-pill bg-primary px-2 shadow-[0_8px_28px_rgba(122,34,48,0.28)] max-md:h-[88px] max-md:rounded-none max-md:px-5 max-md:shadow-none" aria-label="Main">
           {/* Left items: Home, About, Service */}
           <ul className="m-0 flex flex-1 list-none items-center gap-1 p-0 max-md:hidden">
             {leftItems.map((item) => {
@@ -142,16 +142,16 @@ function Navbar() {
           {/* Center brand: Azzam [AAF Logo Badge] Firdaus */}
           <a
             href="#home"
-            className="flex shrink-0 items-center gap-2 rounded-pill px-2.5 py-1 text-white no-underline transition-opacity duration-200 hover:opacity-90 focus-visible:outline-white focus-visible:outline-offset-2 max-xl:gap-1.5 max-xl:px-2 max-md:flex-1 max-md:justify-center"
+            className="flex shrink-0 items-center gap-2 rounded-pill px-2.5 py-1 text-white no-underline transition-opacity duration-200 hover:opacity-90 focus-visible:outline-white focus-visible:outline-offset-2 max-xl:gap-1.5 max-xl:px-2 max-md:gap-3 max-md:px-0"
             aria-label={`${brandFirst} ${brandLast}`}
             onClick={() => handleNavClick('#home')}
           >
-            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{brandFirst}</span>
+            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px] max-md:order-2 max-md:text-[21px] max-md:font-bold">{brandFirst}</span>
 
             {/* AAF mark from Figma ("azzam ge", node 60:1206) */}
-            <img src={logo} alt="" aria-hidden="true" className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-white max-xl:size-[30px]" width="50" height="50" />
+            <img src={logo} alt="" aria-hidden="true" className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-white max-xl:size-[30px] max-md:order-1 max-md:size-[52px]" width="50" height="50" />
 
-            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{brandLast}</span>
+            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px] max-md:hidden">{brandLast}</span>
           </a>
 
           {/* Right items: Project, Experience, Contact */}
@@ -192,15 +192,15 @@ function Navbar() {
 
         {/* Mobile only: full-width dropdown. Always in the DOM (hidden while
             closed) so aria-controls always resolves to a real element. */}
-        <div id="mobile-nav-menu" className="pointer-events-auto absolute top-[calc(100%+8px)] right-0 left-0 max-h-[calc(100vh-140px)] animate-menu-in overflow-y-auto rounded-card border border-primary/12 bg-bg p-2 shadow-[0_14px_34px_rgba(122,34,48,0.2)] motion-reduce:animate-none md:hidden" hidden={!menuOpen}>
-          <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+        <div id="mobile-nav-menu" className="pointer-events-auto absolute top-full right-0 left-0 max-h-[calc(100vh-88px)] animate-menu-in overflow-y-auto bg-primary px-5 pt-1 pb-6 shadow-[0_14px_34px_rgba(122,34,48,0.3)] motion-reduce:animate-none md:hidden" hidden={!menuOpen}>
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
             {navItems.map((item) => {
               const isActive = activeHref === item.href
               return (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className={`${MOBILE_LINK} ${isActive ? 'bg-primary font-semibold text-white' : 'font-medium text-primary hover:bg-primary/8'}`}
+                    className={`${MOBILE_LINK} ${isActive ? 'border-white bg-white font-semibold text-primary' : 'border-white/30 font-normal text-white hover:bg-white/10'}`}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(item.href)}
                   >

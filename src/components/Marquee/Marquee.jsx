@@ -16,7 +16,7 @@ function Marquee() {
           <div className="flex shrink-0 items-center">
             {repeatedItems.map((item, idx) => (
               <span key={`a-${idx}`} className="inline-flex items-center gap-6 px-6 max-xs:gap-4 max-xs:px-4">
-                <span className="font-display text-[40px] font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase max-lg:text-[28px] max-xs:text-[22px]">{item}</span>
+                <span className="font-display text-[40px] font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase max-lg:text-[28px] max-md:text-[30px]">{item}</span>
                 <StarIcon size={20} color="#FFFFFF" className="inline-block shrink-0" />
               </span>
             ))}
@@ -26,7 +26,7 @@ function Marquee() {
           <div className="flex shrink-0 items-center" aria-hidden="true">
             {repeatedItems.map((item, idx) => (
               <span key={`b-${idx}`} className="inline-flex items-center gap-6 px-6 max-xs:gap-4 max-xs:px-4">
-                <span className="font-display text-[40px] font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase max-lg:text-[28px] max-xs:text-[22px]">{item}</span>
+                <span className="font-display text-[40px] font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase max-lg:text-[28px] max-md:text-[30px]">{item}</span>
                 <StarIcon size={20} color="#FFFFFF" className="inline-block shrink-0" />
               </span>
             ))}
