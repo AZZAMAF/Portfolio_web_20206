@@ -101,6 +101,8 @@ export async function seed({ log = console.log } = {}) {
         prev_label: experienceSection.prevLabel,
         next_label: experienceSection.nextLabel,
         present_label: 'Present',
+        pause_label: 'Pause slideshow',
+        play_label: 'Play slideshow',
       },
       portfolio_intro: {
         title_lead: portfolioSection.titleLead,

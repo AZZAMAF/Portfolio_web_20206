@@ -46,6 +46,8 @@ export const sectionSchemas = {
     prev_label: text(40),
     next_label: text(40),
     present_label: text(20),
+    pause_label: text(40).default('Pause slideshow'),
+    play_label: text(40).default('Play slideshow'),
   }),
   portfolio_intro: z.object({
     title_lead: text(60),

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatYears, useContent } from '../../lib/content.jsx'
 import SectionTitle from '../ui/SectionTitle/index.js'
+import Icon from '../ui/Icon/index.js'
 
 const SELECT_EVENT = 'experience:select'
+const AUTOPLAY_MS = 7000
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Opens the slide of one experience entry (used by the Services "See more" links). */
 export function selectExperience(id) {
@@ -25,7 +28,21 @@ function Experience() {
   const touchStartX = useRef(null)
   const total = entries.length
 
+  // Autoplay: pauses while hovered or focused, can be stopped with the
+  // pause button (WCAG 2.2.2), and is off for prefers-reduced-motion.
+  const [stopped, setStopped] = useState(prefersReducedMotion)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const playing = total > 1 && !stopped && !hovered && !focused
+
   const go = (index) => setActive((index + total) % total)
+
+  // Restarts on every slide change, so a manual click gets a full interval.
+  useEffect(() => {
+    if (!playing) return undefined
+    const timer = window.setTimeout(() => setActive((current) => (current + 1) % total), AUTOPLAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [playing, active, total])
 
   useEffect(() => {
     if (active >= total) setActive(0)
@@ -84,6 +101,12 @@ function Experience() {
           onKeyDown={onKeyDown}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+          }}
         >
           <div className="aspect-[607/366] overflow-hidden rounded-[11.5px] bg-surface">
             {item.image ? (
@@ -103,7 +126,7 @@ function Experience() {
             )}
           </div>
 
-          <div className="flex flex-col" aria-live="polite">
+          <div className="flex flex-col" aria-live={playing ? 'off' : 'polite'}>
             <h3 className="m-0 font-display text-[46px] leading-[1.25] font-bold tracking-[-0.015em] text-heading max-lg:text-[34px] max-xs:text-[28px]">{item.title}</h3>
             {meta ? <p className="font-label text-[17px] font-medium tracking-[0.01em] text-muted uppercase">{meta}</p> : null}
             <p className="mt-8 min-h-[7.5em] text-justify font-sans text-[23px] leading-[1.5] font-medium tracking-[0.01em] text-primary max-lg:mt-4 max-lg:min-h-0 max-lg:text-left max-lg:text-[18px] max-xs:text-[16px]">{item.text}</p>
@@ -123,6 +146,15 @@ function Experience() {
                   ))}
                 </div>
                 <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-transparent text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
+                    aria-label={stopped ? intro.play_label : intro.pause_label}
+                    aria-pressed={stopped}
+                    onClick={() => setStopped((value) => !value)}
+                  >
+                    <Icon name={stopped ? 'play' : 'pause'} size={16} />
+                  </button>
                   <button
                     type="button"
                     className="size-10 cursor-pointer rounded-full border-2 border-primary bg-transparent text-[24px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
