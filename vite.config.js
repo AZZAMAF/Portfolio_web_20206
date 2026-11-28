@@ -1,11 +1,12 @@
 import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const api = 'http://localhost:3000'
-
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // Same PORT as the Express API (.env), so dev works when 3000 is taken.
+  const api = `http://localhost:${loadEnv(mode, process.cwd(), '').PORT || 3000}`
+  return {
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
@@ -18,7 +19,7 @@ export default defineConfig({
     },
   },
   server: {
-    // In dev the Express API runs on :3000 (npm run dev starts both).
+    // npm run dev starts the Express API (PORT, default 3000) and Vite.
     proxy: {
       '/api': api,
       '/uploads': api,
@@ -26,4 +27,5 @@ export default defineConfig({
       '/robots.txt': api,
     },
   },
+  }
 })
