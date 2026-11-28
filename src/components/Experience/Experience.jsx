@@ -3,7 +3,7 @@ import { formatYears, useContent } from '../../lib/content.jsx'
 import SectionTitle from '../ui/SectionTitle/index.js'
 
 const SELECT_EVENT = 'experience:select'
-const AUTOPLAY_MS = 7000
+const AUTOPLAY_MS = 5000
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Opens the slide of one experience entry (used by the Services "See more" links). */

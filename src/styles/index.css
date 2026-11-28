@@ -134,7 +134,7 @@
   }
 
   /* Experience: the active dot fills up while the slide is on screen */
-  --animate-progress: progress 7000ms linear both;
+  --animate-progress: progress 5000ms linear both;
   @keyframes progress {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
