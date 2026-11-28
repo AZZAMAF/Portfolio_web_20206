@@ -44,7 +44,7 @@ describe('public', () => {
     assert.equal(body.services.length, 3)
     assert.ok(body.site.heroPortrait.url.endsWith('.webp'))
     assert.equal(body.site.whatsappUrl, 'https://wa.me/6281319329015')
-    assert.ok(body.experiences.every((e) => e.startDate), 'drafts without a date stay hidden')
+    assert.ok(body.experiences.length >= 2, 'seeded experiences are published, with or without a date')
     assert.ok(body.sections.certificates_intro, 'certificates section is published')
     assert.ok(body.certificates.length >= 1, 'seeded certificates are published as text cards')
   })

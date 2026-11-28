@@ -150,7 +150,7 @@ export async function seed({ log = console.log } = {}) {
       log(`${marqueeItems.length} marquee items seeded`)
     }
 
-    // ── experiences (drafts unless they have a date) ──
+    // ── experiences (published; the year is left out until a date is set) ──
     const experienceIds = new Map()
     if (await isEmpty(db, 'experiences')) {
       let order = 0
@@ -161,11 +161,11 @@ export async function seed({ log = console.log } = {}) {
         const { rows } = await db.query(
           `INSERT INTO experiences (role, organization, start_date, end_date, description, photo_id, is_published, sort_order)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-          [item.title, isFilled(item.place) ? item.place : '', start, end, item.text, photoId, Boolean(start), ++order],
+          [item.title, isFilled(item.place) ? item.place : '', start, end, item.text, photoId, true, ++order],
         )
         experienceIds.set(item.title, rows[0].id)
       }
-      log(`${experienceIds.size} experiences seeded (items without a date are drafts)`)
+      log(`${experienceIds.size} experiences seeded`)
     }
 
     // ── services ("Coaching" links to the teaching entry) ──

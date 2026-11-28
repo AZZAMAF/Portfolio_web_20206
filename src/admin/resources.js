@@ -34,7 +34,7 @@ export const RESOURCES = [
   {
     key: 'experiences',
     title: 'Experience',
-    hint: 'Tanggal mulai wajib sebelum publish. Situs hanya menampilkan tahunnya.',
+    hint: 'Tanggal opsional. Situs hanya menampilkan tahunnya, dan kalau kosong tahunnya tidak ditampilkan.',
     summary: (r) => `${r.role} · ${r.organization || '—'}`,
     fields: [
       { name: 'role', label: 'Peran / judul', max: 120 },
