@@ -39,7 +39,7 @@ function Portfolio() {
         src={silverStars}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-[8%] h-auto w-[186px] rotate-180 mix-blend-multiply max-lg:right-[4%] max-lg:w-[110px] max-md:hidden"
+        className="pointer-events-none absolute top-0 left-[8%] h-auto w-[186px] rotate-180 mix-blend-multiply max-lg:left-[4%] max-lg:w-[110px] max-md:hidden"
         width="186"
         height="186"
         loading="lazy"
