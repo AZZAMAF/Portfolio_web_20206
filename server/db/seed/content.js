@@ -1,16 +1,17 @@
 /* ============================================================
-   CONTENT DATA
-   Single source of truth for ALL website text and structured
-   content. Components must import from here — no text strings
-   should live inside component files.
+   SEED DATA (FR-26)
+   This was src/data/content.js, the content source of the static
+   site. Content now lives in Postgres and is edited in /admin;
+   `npm run db:seed` imports this file into an empty database.
 
-   Lines marked "TODO" are placeholders intentionally left
-   empty until Azzam supplies the real content.
+   Image fields are file names in ./assets. Lines marked "TODO"
+   are placeholders: the seed skips them or saves the item as an
+   unpublished draft, so they never reach the public site.
    ============================================================ */
 
-import teachingPhoto from "../assets/Rectangle 14.png";
-import mentoringPhoto from "../assets/Rectangle 15.png";
-import workshopPhoto from "../assets/Rectangle 16.png";
+const teachingPhoto = "teaching.png";
+const mentoringPhoto = "mentoring.png";
+const workshopPhoto = "workshop.png";
 
 export const site = {
   name: "Abdullah Azzam Firdaus",
@@ -19,7 +20,9 @@ export const site = {
   logoText: "AAF",
   heroBadge: { years: "3 Years", label: "Experience" },
   heroTagline: "Web developer and visual designer. I turn Figma designs into clean, responsive React interfaces.",
-  cvFile: "/Abdullah-Azzam-Firdaus-CV.pdf",
+  cvFile: "cv.pdf",
+  heroPhoto: "hero-photo.png",
+  heroPhotoAlt: "Portrait of Abdullah Azzam Firdaus",
 };
 
 export const navItems = [
