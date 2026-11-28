@@ -68,16 +68,54 @@ export const services = [
   },
 ];
 
-// From the "Sertifikasi" list in the Figma file. Years and credential
-// links are filled in from the admin.
+// Certificates. The first four come with azzam's certificate files and are
+// published; the rest are from the "Sertifikasi" list in the Figma file and
+// stay drafts until an image is uploaded in the admin.
+// The seed adds any certificate whose title is not in the database yet.
 export const certificates = [
-  { title: "Foundations of User Experience (UX) Design", issuer: "Google", year: "", image: "", link: "" },
-  { title: "Start the UX Design Process: Empathize, Define & Ideate", issuer: "Google", year: "", image: "", link: "" },
-  { title: "UI/UX Design Mastery", issuer: "Skilvul", year: "", image: "", link: "" },
-  { title: "Google UX Design Professional Certificate", issuer: "Google", year: "", image: "", link: "" },
-  { title: "UI/UX Professional Academy", issuer: "Digital Talent Scholarship KOMINFO", year: "", image: "", link: "" },
-  { title: "Design Thinking", issuer: "IBM", year: "", image: "", link: "" },
-  { title: "TOEIC, score 805", issuer: "ETS", year: "", image: "", link: "" },
+  {
+    title: "IBM SkillsBuild National Hackathon 2026",
+    issuer: "Hacktiv8 x IBM SkillsBuild",
+    year: "2026",
+    image: "certificates/ibm-hackathon-2026.jpg",
+    alt: "Certificate of Participation, IBM SkillsBuild National Hackathon 2026, awarded to Abdullah Azzam Firdaus",
+    link: "",
+    published: true,
+  },
+  {
+    title: "AI Agent for Programming",
+    issuer: "IBM SkillsBuild University Education",
+    year: "2026",
+    image: "certificates/ibm-ai-agent-programming.jpg",
+    alt: "Certificate of Accomplishment, IT - AI Agent for Programming, IBM SkillsBuild and Hacktiv8, awarded to Abdullah Azzam Firdaus",
+    link: "",
+    published: true,
+  },
+  {
+    title: "OPSWAT Cybersecurity Fundamentals Associate",
+    issuer: "OPSWAT Academy",
+    year: "2026",
+    image: "certificates/opswat-ocfa.jpg",
+    alt: "OPSWAT Cybersecurity Fundamentals Associate (OCFA) certificate for Azzam Firdaus",
+    link: "https://learn.opswatacademy.com/certificate/LF-TeXPL6Q",
+    published: true,
+  },
+  {
+    title: "Introduction to Critical Infrastructure Protection",
+    issuer: "OPSWAT Academy",
+    year: "2026",
+    image: "certificates/opswat-icip.jpg",
+    alt: "OPSWAT Introduction to Critical Infrastructure Protection (ICIP) certificate for Azzam Firdaus",
+    link: "https://learn.opswatacademy.com/certificate/VJQFhQwZcw",
+    published: true,
+  },
+  { title: "Foundations of User Experience (UX) Design", issuer: "Google", year: "", image: "", link: "", published: false },
+  { title: "Start the UX Design Process: Empathize, Define & Ideate", issuer: "Google", year: "", image: "", link: "", published: false },
+  { title: "UI/UX Design Mastery", issuer: "Skilvul", year: "", image: "", link: "", published: false },
+  { title: "Google UX Design Professional Certificate", issuer: "Google", year: "", image: "", link: "", published: false },
+  { title: "UI/UX Professional Academy", issuer: "Digital Talent Scholarship KOMINFO", year: "", image: "", link: "", published: false },
+  { title: "Design Thinking", issuer: "IBM", year: "", image: "", link: "", published: false },
+  { title: "TOEIC, score 805", issuer: "ETS", year: "", image: "", link: "", published: false },
 ];
 
 export const experience = [

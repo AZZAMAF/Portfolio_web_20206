@@ -3,66 +3,88 @@ import { useContent } from '../../lib/content.jsx'
 import SectionTitle from '../ui/SectionTitle/index.js'
 import Icon from '../ui/Icon/index.js'
 
-// Figma "My Certificates" (Section 5. Credentials): a horizontal row of
-// cream cards with an icon, title, issuer and year. A card opens the
-// certificate image in a lightbox when one is set, or the credential link.
-// Hidden until the section and at least one certificate are published.
+// Certificates as picture cards (same card language as the portfolio:
+// rounded frame, image, maroon arrow button sitting in a notch) in a row that
+// moves on its own. Autoplay steps one card every few seconds and pauses on
+// hover, keyboard focus, an open lightbox, the pause button, or
+// prefers-reduced-motion. Hidden until the section and at least one
+// certificate are published.
 
-const ICONS = ['award', 'shield', 'star']
-const ICON_TONES = ['bg-accent/20 text-[#a07400]', 'bg-primary/10 text-primary']
-const CARD =
-  'flex h-full w-[280px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[#e2d8c6] bg-surface p-[17px] text-left shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-[border-color,transform] duration-200 max-md:w-[240px]'
+const AUTOPLAY_MS = 3500
 const ARROW =
-  'flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-transparent text-[20px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white max-md:size-8 max-md:text-[16px]'
-const CARD_ACTIVE = 'cursor-pointer hover:-translate-y-1 hover:border-primary'
+  'flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-transparent text-[18px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white max-md:size-9'
 
 function Certificates() {
   const { certificates, sections } = useContent()
   const intro = sections.certificates_intro
   const [openIndex, setOpenIndex] = useState(null)
   const rowRef = useRef(null)
+  const [stopped, setStopped] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const playing = !stopped && !hovered && !focused && openIndex === null && certificates.length > 1
+
+  const step = (direction) => {
+    const row = rowRef.current
+    if (!row) return
+    const card = row.querySelector('li')
+    const distance = card ? card.getBoundingClientRect().width + 20 : row.clientWidth * 0.8
+    const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4
+    const atStart = row.scrollLeft <= 4
+    const behavior = stopped ? 'auto' : 'smooth'
+    if (direction > 0 && atEnd) row.scrollTo({ left: 0, behavior })
+    else if (direction < 0 && atStart) row.scrollTo({ left: row.scrollWidth, behavior })
+    else row.scrollBy({ left: direction * distance, behavior })
+  }
+
+  useEffect(() => {
+    if (!playing) return undefined
+    const id = window.setInterval(() => {
+      if (!document.hidden) step(1)
+    }, AUTOPLAY_MS)
+    return () => window.clearInterval(id)
+    // step only reads refs and `stopped`, which is false while playing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing])
 
   if (!intro || certificates.length === 0) return null
 
-  // Arrow buttons page the row by most of its visible width. The native
-  // scrollbar is hidden; touch and trackpad scrolling still work.
-  const page = (direction) => {
-    const row = rowRef.current
-    if (!row) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' })
-  }
-
   return (
-    <section id="certificates" className="w-full scroll-mt-20 pt-10 pb-24 max-lg:pb-16" aria-labelledby="certificates-title">
+    <section id="certificates" className="w-full scroll-mt-20 pt-10 pb-24 max-lg:pb-16" aria-labelledby="certificates-title" aria-roledescription="carousel">
       <div className="mx-auto max-w-wide px-8 max-lg:px-6 max-xs:px-4">
-        <div className="flex items-end justify-between gap-4">
-          <SectionTitle
-            id="certificates-title"
-            label={intro.label}
-            title={intro.title}
-            align="left"
-            titleClassName="normal-case"
-          />
-          <div className="mb-3 flex shrink-0 items-center gap-3 max-md:mb-1">
-            {intro.scroll_label ? (
-              <span className="font-body text-[16px] font-medium text-[#554243] max-md:hidden" aria-hidden="true">
-                {intro.scroll_label}
-              </span>
-            ) : null}
-            <button type="button" onClick={() => page(-1)} aria-label="Previous certificates" className={ARROW}>
-              &larr;
-            </button>
-            <button type="button" onClick={() => page(1)} aria-label="Next certificates" className={ARROW}>
-              &rarr;
-            </button>
-          </div>
+        <div className="flex items-end justify-between gap-4 max-md:flex-col max-md:items-start">
+          <SectionTitle id="certificates-title" label={intro.label} title={intro.title} align="left" titleClassName="normal-case" />
+          {certificates.length > 1 ? (
+            <div className="mb-2 flex shrink-0 items-center gap-2.5 max-md:mb-1">
+              <button type="button" onClick={() => setStopped((v) => !v)} aria-label={stopped ? 'Play certificates' : 'Pause certificates'} className={ARROW}>
+                <Icon name={stopped ? 'play' : 'pause'} size={15} />
+              </button>
+              <button type="button" onClick={() => step(-1)} aria-label="Previous certificates" className={ARROW}>
+                &larr;
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next certificates" className={ARROW}>
+                &rarr;
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
-      <ul ref={rowRef} className="mx-auto mt-10 flex max-w-wide snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-mandatory gap-4 overflow-x-auto scroll-px-8 px-8 pt-1 pb-3 max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4">
+      <ul
+        ref={rowRef}
+        className="mx-auto mt-10 flex max-w-wide snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-8 px-8 pt-2 pb-4 [scrollbar-width:none] max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4 [&::-webkit-scrollbar]:hidden"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+        }}
+        aria-live={playing ? 'off' : 'polite'}
+      >
         {certificates.map((cert, index) => (
-          <li key={cert.id} className="flex">
-            <CertificateCard cert={cert} index={index} onOpen={() => setOpenIndex(index)} />
+          <li key={cert.id} className="w-[340px] shrink-0 snap-start max-md:w-[78vw] max-md:max-w-[300px]">
+            <CertificateCard cert={cert} onOpen={() => setOpenIndex(index)} />
           </li>
         ))}
       </ul>
@@ -74,44 +96,57 @@ function Certificates() {
   )
 }
 
-function CertificateCard({ cert, index, onOpen }) {
+function CertificateCard({ cert, onOpen }) {
+  const meta = [cert.issuer, cert.year].filter(Boolean).join(' \u00b7 ')
   const body = (
     <>
-      <span className="flex flex-col gap-1">
-        <span className={`flex size-9 items-center justify-center rounded-full ${ICON_TONES[index % ICON_TONES.length]}`} aria-hidden="true">
-          <Icon name={ICONS[index % ICONS.length]} size={17} />
+      <span className="relative block rounded-[28px] border border-[#e2d8c6] bg-surface p-3 transition-transform duration-250 group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0">
+        <span className="block aspect-[10/7] overflow-hidden rounded-[20px] bg-white">
+          {cert.image ? (
+            <img
+              src={cert.image.url}
+              alt={cert.image.alt}
+              width={cert.image.width ?? undefined}
+              height={cert.image.height ?? undefined}
+              loading="lazy"
+              className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+            />
+          ) : (
+            <span className="flex size-full items-center justify-center bg-primary p-6 text-center font-display text-[20px] font-semibold text-cream" aria-hidden="true">
+              {cert.title}
+            </span>
+          )}
         </span>
-        <span className="pt-1.5 font-display text-[18px] leading-[1.35] font-semibold text-primary max-md:text-[16px]">{cert.title}</span>
-        <span className="font-body text-[14px] leading-[1.5] text-[#554243] max-md:text-[12px]">{cert.issuer}</span>
-      </span>
-      <span className="mt-4 flex min-h-[29px] items-center justify-between border-t border-[#e2d8c6]/60 pt-[11px]">
-        {cert.year ? (
-          <span className="rounded-full bg-[#fff9ee] px-2.5 py-0.5 font-body text-[12px] font-medium text-[#1e1b11]">{cert.year}</span>
-        ) : (
-          <span />
-        )}
         {cert.image || cert.credentialUrl ? (
-          <Icon name={cert.image ? 'arrowUpRight' : 'link'} size={16} className="text-[#554243]" />
+          <span
+            className="absolute -right-1.5 -bottom-1.5 flex size-[58px] items-center justify-center rounded-full bg-primary text-white ring-8 ring-bg transition-colors duration-200 group-hover:bg-primary-dark"
+            aria-hidden="true"
+          >
+            <Icon name="arrowUpRight" size={22} />
+          </span>
         ) : null}
       </span>
+      <span className="mt-4 block pr-14 font-display text-[19px] leading-[1.3] font-semibold text-heading max-md:text-[17px]">{cert.title}</span>
+      {meta ? <span className="mt-1 block pr-14 font-body text-[14px] text-[#554243]">{meta}</span> : null}
     </>
   )
 
+  const cls = 'group block w-full cursor-pointer text-left no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'
   if (cert.image) {
     return (
-      <button type="button" className={`${CARD} ${CARD_ACTIVE}`} aria-haspopup="dialog" onClick={onOpen}>
+      <button type="button" className={cls} aria-haspopup="dialog" onClick={onOpen}>
         {body}
       </button>
     )
   }
   if (cert.credentialUrl) {
     return (
-      <a href={cert.credentialUrl} target="_blank" rel="noreferrer" className={`${CARD} ${CARD_ACTIVE} no-underline`}>
+      <a href={cert.credentialUrl} target="_blank" rel="noreferrer" className={cls}>
         {body}
       </a>
     )
   }
-  return <div className={CARD}>{body}</div>
+  return <div className="block">{body}</div>
 }
 
 /**

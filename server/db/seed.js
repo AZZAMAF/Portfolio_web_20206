@@ -181,18 +181,29 @@ export async function seed({ log = console.log } = {}) {
       log(`${services.length} services seeded`)
     }
 
-    // ── certificates (published as text cards; the section is shown with them) ──
+    // ── certificates: adds any seeded certificate whose title is missing,
+    //    so an existing database picks up new ones on the next db:seed ──
     const realCertificates = certificates.filter((c) => isFilled(c.title))
-    if (realCertificates.length && (await isEmpty(db, 'certificates'))) {
-      for (const [i, c] of realCertificates.entries()) {
-        await db.query(
-          'INSERT INTO certificates (title, issuer, year, credential_url, is_published, sort_order) VALUES ($1, $2, $3, $4, true, $5)',
-          [c.title, c.issuer, Number(c.year) || null, c.link || null, i + 1],
-        )
-      }
-      await db.query("UPDATE sections SET is_published = true WHERE key = 'certificates_intro'")
-      log(`${realCertificates.length} certificates seeded`)
+    let addedCertificates = 0
+    for (const [i, c] of realCertificates.entries()) {
+      const { rowCount: exists } = await db.query('SELECT 1 FROM certificates WHERE title = $1', [c.title])
+      if (exists) continue
+      const imageId = c.image ? await uploadAsset(db, c.image, c.alt || c.title) : null
+      await db.query(
+        `INSERT INTO certificates (title, issuer, year, image_id, credential_url, is_published, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [c.title, c.issuer, Number(c.year) || null, imageId, c.link || null, Boolean(c.published), i + 1],
+      )
+      addedCertificates++
     }
+    if (addedCertificates) log(`${addedCertificates} certificates seeded`)
+    // Keep the seeded order: certificates with an image first.
+    for (const [i, c] of realCertificates.entries()) {
+      await db.query('UPDATE certificates SET sort_order = $1 WHERE title = $2', [i + 1, c.title])
+    }
+    await db.query(
+      "UPDATE sections SET is_published = true WHERE key = 'certificates_intro' AND EXISTS (SELECT 1 FROM certificates WHERE is_published)",
+    )
 
     // ── categories + projects ──
     if (await isEmpty(db, 'categories')) {
