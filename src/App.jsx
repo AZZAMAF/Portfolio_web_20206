@@ -2,16 +2,15 @@ import Navbar from './components/Navbar/index.js'
 import Hero from './components/Hero/index.js'
 import Marquee from './components/Marquee/index.js'
 import About from './components/About/index.js'
+import Services from './components/Services/index.js'
+import Experience from './components/Experience/index.js'
+import Portfolio from './components/Portfolio/index.js'
+import ContactCTA from './components/ContactCTA/index.js'
+import Footer from './components/Footer/index.js'
 import styles from './App.module.css'
 
-// Temporary placeholder sections for remaining stages (service, certificates, experience, project, contact)
-const placeholderSections = [
-  'service',
-  'certificates',
-  'experience',
-  'project',
-  'contact',
-]
+// Certificates (PRD 6.6) is not in the Figma design yet and has no content;
+// add it between Services and Experience once certificates are supplied.
 
 function App() {
   return (
@@ -21,24 +20,19 @@ function App() {
         Skip to content
       </a>
 
-      {/* STAGE 2: Navbar */}
       <Navbar />
 
       <main id="main-content">
-        {/* STAGE 2: Hero (section id="home") and Marquee */}
         <Hero />
         <Marquee />
-
-        {/* STAGE 3: About */}
         <About />
-
-        {/* Temporary sections for upcoming stages */}
-        {placeholderSections.map((id) => (
-          <section key={id} id={id} className={styles.tempSection}>
-            <h2>{id}</h2>
-          </section>
-        ))}
+        <Services />
+        <Experience />
+        <Portfolio />
+        <ContactCTA />
       </main>
+
+      <Footer />
     </div>
   )
 }

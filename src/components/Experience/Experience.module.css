@@ -1,0 +1,213 @@
+/* ============================================================
+   EXPERIENCE
+   Figma node 159:631 (1440 x 732). Kicker "— CAREER PATH" (Jost 18px),
+   "Experience" heading (Playfair 64px) at x=103, then a 607x366 photo
+   with 11.5px radius and the text column (630px) beside it, 37.6px gap.
+   ============================================================ */
+
+.experience {
+  width: 100%;
+  padding: 79px 0 96px;
+}
+
+.container {
+  max-width: 1275px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+/* Design keeps the heading in sentence case and the kicker in black */
+.heading h2 {
+  text-transform: none;
+}
+
+.heading p {
+  font-family: var(--font-label);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--color-heading);
+}
+
+.slide {
+  display: grid;
+  grid-template-columns: minmax(0, 607fr) minmax(0, 630fr);
+  gap: 37.6px;
+  align-items: start;
+  margin-top: 72px;
+  border-radius: 12px;
+}
+
+.media {
+  aspect-ratio: 607 / 366;
+  border-radius: 11.5px;
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: fade 350ms ease-out;
+}
+
+.photoPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--color-heading);
+}
+
+.meta {
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.text {
+  margin-top: 32px;
+  min-height: 7.5em;
+  font-family: var(--font-sans);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-align: justify;
+  color: var(--color-primary);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 32px;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 26px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background-color: rgba(136, 136, 136, 0.2);
+  cursor: pointer;
+  transition: width 250ms ease, background-color 250ms ease;
+}
+
+.dotActive {
+  width: 58px;
+  background-color: var(--color-primary);
+}
+
+.arrows {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.arrow {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.arrow:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   TABLET + MOBILE (< 1024px): photo above text
+   ============================================================ */
+@media (max-width: 1023px) {
+  .experience {
+    padding: 56px 0 64px;
+  }
+
+  .container {
+    max-width: 680px;
+    padding: 0 var(--space-3);
+  }
+
+  .slide {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    margin-top: 40px;
+  }
+
+  .title {
+    font-size: 34px;
+  }
+
+  .text {
+    margin-top: var(--space-2);
+    min-height: 0;
+    font-size: 18px;
+    text-align: left;
+  }
+}
+
+@media (max-width: 479px) {
+  .container {
+    padding: 0 var(--space-2);
+  }
+
+  .heading p {
+    font-size: 15px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .text {
+    font-size: 16px;
+  }
+}
