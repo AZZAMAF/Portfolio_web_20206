@@ -30,7 +30,7 @@ function Services() {
               {service.number}
             </span>
             <h3 className="m-0 font-display text-[36px] leading-[1.5] font-extrabold tracking-[0.01em] max-xs:text-[30px]">{service.title}</h3>
-            <p className="mt-2.5 font-sans text-[20px] leading-[1.5] font-light tracking-[0.01em] max-xs:text-[17px]">
+            <p className="mt-2.5 text-justify font-sans text-[20px] leading-[1.5] font-light tracking-[0.01em] max-xs:text-[17px] max-xs:text-left">
               {service.body}{' '}
               {seeMoreLabel ? (
                 <a
