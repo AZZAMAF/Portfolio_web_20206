@@ -75,7 +75,7 @@ export default function ResourcePage({ resource, media, reloadMedia }) {
       {editing ? (
         <section className="flex flex-col gap-4 rounded-xl border border-black/10 bg-white p-5 shadow-sm">
           <h2 className="font-body text-[18px] font-bold">{editing.id ? 'Edit' : 'Tambah baru'}</h2>
-          {resource.fields.map((field) => (
+          {resource.fields.filter((field) => field.type !== 'hidden').map((field) => (
             <Field key={field.name} label={field.label}>
               <FieldInput
                 field={field}

@@ -22,6 +22,7 @@ function Experience() {
     text: item.description,
     image: item.photo,
     focus: item.photoFocus || '50% 50%',
+    zoom: item.photoZoom || 1,
     highlights: item.highlights ?? [],
   }))
 
@@ -186,7 +187,7 @@ function SlideImage({ entry, className, hidden }) {
   return (
     <div className={`size-full motion-reduce:animate-none ${className}`} aria-hidden={hidden || undefined}>
       {entry.image ? (
-        <img src={entry.image.url} alt={hidden ? '' : entry.image.alt} className="size-full object-cover" style={{ objectPosition: entry.focus }} width="640" height="480" loading="lazy" />
+        <img src={entry.image.url} alt={hidden ? '' : entry.image.alt} className="size-full object-cover" style={{ objectPosition: entry.focus, transform: `scale(${entry.zoom})`, transformOrigin: entry.focus }} width="640" height="480" loading="lazy" />
       ) : (
         <div className="flex size-full items-center justify-center p-6 text-center font-display text-[28px] font-bold text-primary" aria-hidden="true">
           {entry.place || entry.title}

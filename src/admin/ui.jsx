@@ -100,9 +100,17 @@ export function FieldInput({ field, value, onChange, media, categories, experien
           {categories.length === 0 ? <span className="text-[13px] text-muted">Belum ada kategori.</span> : null}
         </span>
       )
-    case 'focus': {
+    case 'crop': {
       const image = media.find((m) => m.id === record?.[field.imageField])
-      return <FocusPicker value={value} onChange={set} image={image} />
+      return (
+        <CropEditor
+          focus={value}
+          zoom={record?.[field.zoomField]}
+          image={image}
+          onFocus={set}
+          onZoom={(z) => onChange(field.zoomField, z)}
+        />
+      )
     }
     case 'media':
       return <MediaPicker value={value} onChange={set} media={media} accept={field.accept} reloadMedia={reloadMedia} />
@@ -119,59 +127,96 @@ const parseFocus = (value) => {
 }
 const clampPct = (n) => Math.round(Math.min(100, Math.max(0, n)))
 
-/**
- * Focal point picker: click (or use the arrow keys on) the photo to choose
- * the part that stays in view when the card crops it. Shows how the photo
- * is framed on the desktop and phone cards.
- */
-export function FocusPicker({ value, onChange, image }) {
-  const [x, y] = parseFocus(value)
-  if (!image) return <span className="text-[13px] text-muted">Pilih foto dulu, lalu atur posisinya di sini.</span>
+/** CSS for a photo cropped by focus point + zoom, the same on the site and in the admin. */
+export const cropStyle = (position, zoom) => ({ objectPosition: position, transform: `scale(${zoom})`, transformOrigin: position })
 
-  const setPoint = (nx, ny) => onChange(`${clampPct(nx)}% ${clampPct(ny)}%`)
+/**
+ * Crop editor: a frame shaped like the card photo. Drag the photo to choose
+ * what shows, use the slider to zoom in, arrow keys nudge it. A phone-shaped
+ * preview shows the same crop on the narrower card.
+ */
+export function CropEditor({ focus, zoom, image, onFocus, onZoom }) {
+  const [drag, setDrag] = useState(null) // { px, py, x, y, w, h }
+  const [x, y] = parseFocus(focus)
+  const z = Math.min(3, Math.max(1, Number(zoom) || 1))
+  if (!image) return <span className="text-[13px] text-muted">Pilih foto dulu, lalu atur crop-nya di sini.</span>
+
+  const setPoint = (nx, ny) => onFocus(`${clampPct(nx)}% ${clampPct(ny)}%`)
   const position = `${x}% ${y}%`
 
   return (
-    <div className="flex flex-wrap items-start gap-4">
-      {/* pointerdown, not click: a click on the field label is forwarded here as a click */}
-      <button
-        type="button"
-        className="relative block max-w-[360px] cursor-crosshair overflow-hidden rounded-md border border-black/10 p-0"
-        aria-label={`Titik fokus foto: ${position}. Klik foto atau pakai tombol panah untuk menggeser.`}
-        onPointerDown={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect()
-          setPoint(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100)
-        }}
-        onKeyDown={(event) => {
-          const step = event.shiftKey ? 10 : 2
-          const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
-          const move = moves[event.key]
-          if (!move) return
-          event.preventDefault()
-          setPoint(x + move[0], y + move[1])
-        }}
-      >
-        <img src={image.url} alt="" className="block max-h-64 w-auto select-none" draggable="false" />
-        <span
-          className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,0.5)]"
-          style={{ left: `${x}%`, top: `${y}%` }}
-        />
-      </button>
-      <div className="flex flex-col gap-2 text-[12px] text-muted">
-        <span>Hasil di card:</span>
-        <div className="flex items-end gap-3">
-          <figure className="flex flex-col gap-1">
-            <img src={image.url} alt="" className="aspect-[5/4] w-40 rounded-md object-cover" style={{ objectPosition: position }} />
-            <figcaption>Desktop</figcaption>
-          </figure>
-          <figure className="flex flex-col gap-1">
-            <img src={image.url} alt="" className="aspect-[4/3] w-32 rounded-md object-cover" style={{ objectPosition: position }} />
-            <figcaption>HP</figcaption>
-          </figure>
+    <div className="flex flex-wrap items-start gap-5">
+      <div className="flex flex-col gap-2">
+        {/* Pointer events, not click: a click on the field label is forwarded here as a click */}
+        <button
+          type="button"
+          className={`relative block aspect-[5/4] w-[min(420px,80vw)] touch-none overflow-hidden rounded-[14px] border border-black/10 p-0 ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
+          aria-label={`Crop foto: posisi ${position}, zoom ${z.toFixed(1)}x. Geser fotonya, atau pakai tombol panah.`}
+          onPointerDown={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect()
+            event.currentTarget.setPointerCapture(event.pointerId)
+            setDrag({ px: event.clientX, py: event.clientY, x, y, w: rect.width, h: rect.height })
+          }}
+          onPointerMove={(event) => {
+            if (!drag) return
+            // Dragging right shows more of the left side, so the focus moves left
+            const dx = ((event.clientX - drag.px) / drag.w) * 100 / z
+            const dy = ((event.clientY - drag.py) / drag.h) * 100 / z
+            setPoint(drag.x - dx, drag.y - dy)
+          }}
+          onPointerUp={() => setDrag(null)}
+          onPointerCancel={() => setDrag(null)}
+          onKeyDown={(event) => {
+            const step = event.shiftKey ? 10 : 2
+            const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
+            const move = moves[event.key]
+            if (!move) return
+            event.preventDefault()
+            setPoint(x + move[0], y + move[1])
+          }}
+        >
+          <img
+            src={image.url}
+            alt=""
+            draggable="false"
+            className="pointer-events-none size-full select-none object-cover"
+            style={cropStyle(position, z)}
+          />
+          {/* rule-of-thirds guides while dragging */}
+          {drag ? (
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,transparent_33.2%,rgba(255,255,255,0.6)_33.3%,transparent_33.5%,transparent_66.5%,rgba(255,255,255,0.6)_66.6%,transparent_66.8%),linear-gradient(to_bottom,transparent_33.2%,rgba(255,255,255,0.6)_33.3%,transparent_33.5%,transparent_66.5%,rgba(255,255,255,0.6)_66.6%,transparent_66.8%)]" />
+          ) : null}
+        </button>
+        <div className="flex items-center gap-3 text-[13px] text-text/80">
+          <span>Zoom</span>
+          <input
+            type="range"
+            min="1"
+            max="3"
+            step="0.05"
+            value={z}
+            onChange={(event) => onZoom(Number(event.target.value))}
+            className="w-48 accent-primary"
+            aria-label="Zoom foto"
+          />
+          <span className="w-10 tabular-nums">{z.toFixed(1)}x</span>
+          <Btn
+            variant="ghost"
+            onClick={() => {
+              onFocus('50% 50%')
+              onZoom(1)
+            }}
+          >
+            Reset
+          </Btn>
         </div>
-        <span>
-          Titik: {position}. Klik fotonya, atau fokus lalu pakai tombol panah (Shift = langkah besar).
+      </div>
+      <div className="flex flex-col gap-1 text-[12px] text-muted">
+        <span>Di HP:</span>
+        <span className="block aspect-[4/3] w-40 overflow-hidden rounded-[10px] border border-black/10">
+          <img src={image.url} alt="" className="size-full object-cover" style={cropStyle(position, z)} />
         </span>
+        <span className="max-w-44">Kotak besar = tampilan di desktop. Geser fotonya pakai mouse, atur zoom pakai slider.</span>
       </div>
     </div>
   )

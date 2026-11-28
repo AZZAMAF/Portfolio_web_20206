@@ -119,6 +119,7 @@ export const resources = {
       description: text(2000),
       photo_id: nullableId,
       photo_focus: focus,
+      photo_zoom: z.preprocess((v) => (v === '' || v === null || v === undefined ? 1 : v), z.coerce.number().min(1).max(3)),
       highlight_1_label: optionalText(40),
       highlight_1_value: optionalText(80),
       highlight_2_label: optionalText(40),
