@@ -88,6 +88,13 @@ async function buildContent() {
       endDate: row.end_date,
       description: row.description,
       photo: m(row.photo_id),
+      // A highlight shows only when both its label and value are filled
+      highlights: [
+        [row.highlight_1_label, row.highlight_1_value],
+        [row.highlight_2_label, row.highlight_2_value],
+      ]
+        .filter(([label, value]) => label && value)
+        .map(([label, value]) => ({ label, value })),
     })),
     projects: projects.map((row) => ({
       id: row.id,

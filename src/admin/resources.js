@@ -34,7 +34,7 @@ export const RESOURCES = [
   {
     key: 'experiences',
     title: 'Experience',
-    hint: 'Tanggal opsional. Situs hanya menampilkan tahunnya, dan kalau kosong tahunnya tidak ditampilkan.',
+    hint: 'Tanggal opsional. Situs hanya menampilkan tahunnya, dan kalau kosong tahunnya tidak ditampilkan. Highlight tampil sebagai kotak kecil di kartu, hanya kalau label dan isinya diisi.',
     summary: (r) => `${r.role} · ${r.organization || '—'}`,
     fields: [
       { name: 'role', label: 'Peran / judul', max: 120 },
@@ -43,6 +43,10 @@ export const RESOURCES = [
       { name: 'end_date', label: 'Selesai (kosong = sekarang)', type: 'date' },
       { name: 'description', label: 'Deskripsi', type: 'textarea', max: 2000 },
       { name: 'photo_id', label: 'Foto', type: 'media' },
+      { name: 'highlight_1_label', label: 'Highlight 1: label (mis. "Taught")', max: 40 },
+      { name: 'highlight_1_value', label: 'Highlight 1: isi (mis. "UI/UX design")', max: 80 },
+      { name: 'highlight_2_label', label: 'Highlight 2: label', max: 40 },
+      { name: 'highlight_2_value', label: 'Highlight 2: isi', max: 80 },
       published,
     ],
   },

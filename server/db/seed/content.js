@@ -125,6 +125,10 @@ export const experience = [
     date: "2022 - 2023",
     text: "Being the one who submitted the proposal and made the design and opening of the IDN Mengajar event at Darojatul Ashfad Islamic Boarding School, and also teaching about UI/UX design.",
     image: teachingPhoto,
+    highlights: [
+      { label: "Program", value: "IDN Mengajar" },
+      { label: "Taught", value: "UI/UX design" },
+    ],
   },
   {
     title: "IDN Mengajar",
@@ -132,6 +136,10 @@ export const experience = [
     date: "TODO",
     text: "Being the one who submitted the proposal and made the design and opening of the IDN Mengajar event at Fatonah Islamic Boarding School, and also teaching about UI/UX design.",
     image: workshopPhoto,
+    highlights: [
+      { label: "My role", value: "Proposal, design & opening" },
+      { label: "Taught", value: "UI/UX design" },
+    ],
   },
   {
     title: "Al Hazen Academy",
@@ -139,6 +147,10 @@ export const experience = [
     date: "TODO",
     text: "I became a teacher for a course called Al Hazen Academy, which runs both online and offline classes.",
     image: mentoringPhoto,
+    highlights: [
+      { label: "Role", value: "Course teacher" },
+      { label: "Format", value: "Online & offline classes" },
+    ],
   },
   {
     title: "Social Media Manager and Designer",
@@ -146,6 +158,10 @@ export const experience = [
     date: "TODO",
     text: "Managed content creation and visual branding to boost engagement and strengthen the company's online presence.",
     image: "",
+    highlights: [
+      { label: "Scope", value: "Content & visual branding" },
+      { label: "Goal", value: "Engagement & online presence" },
+    ],
   },
 ];
 

@@ -157,11 +157,16 @@ export async function seed({ log = console.log } = {}) {
       for (const item of experience) {
         if (!isFilled(item.title) || !isFilled(item.text)) continue
         const [start, end] = parseYears(item.date)
+        const [h1, h2] = item.highlights || []
         const photoId = item.image ? await uploadAsset(db, item.image, `${item.title}, ${isFilled(item.place) ? item.place : ''}`.replace(/, $/, '')) : null
         const { rows } = await db.query(
-          `INSERT INTO experiences (role, organization, start_date, end_date, description, photo_id, is_published, sort_order)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-          [item.title, isFilled(item.place) ? item.place : '', start, end, item.text, photoId, true, ++order],
+          `INSERT INTO experiences (role, organization, start_date, end_date, description, photo_id, is_published, sort_order,
+             highlight_1_label, highlight_1_value, highlight_2_label, highlight_2_value)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+          [
+            item.title, isFilled(item.place) ? item.place : '', start, end, item.text, photoId, true, ++order,
+            h1?.label || '', h1?.value || '', h2?.label || '', h2?.value || '',
+          ],
         )
         experienceIds.set(item.title, rows[0].id)
       }

@@ -26,6 +26,9 @@
   --color-slate: #344054; /* Figma "Gray / 700", CTA heading */
   --color-dot: #1d0a0c; /* dotted rule on portfolio tickets */
   --color-error: #c0392b;
+  --color-line: #ece3d3; /* hairlines and card borders on the cream page */
+  --color-card: #ffffff; /* raised cards (Experience) */
+  --color-body: #4a4440; /* long-form body copy on cards; 9.3:1 on white */
 
   /* ── Typography ── */
   --font-display: "Playfair Display", serif;
@@ -128,6 +131,13 @@
   @keyframes text-out-right {
     from { transform: none; opacity: 1; }
     to { transform: translateX(40px); opacity: 0; }
+  }
+
+  /* Experience: the active dot fills up while the slide is on screen */
+  --animate-progress: progress 7000ms linear both;
+  @keyframes progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 }
 
