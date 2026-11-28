@@ -10,7 +10,7 @@ import silverStars from '../../assets/image 303.png'
 const CARD =
   'group relative block [--arrow:84px] [--gap:14px] [--fillet:16px] max-lg:[--arrow:68px] max-lg:[--gap:11px] max-lg:[--fillet:12px] max-xs:[--arrow:48px] max-xs:[--gap:7px] max-xs:[--fillet:9px]'
 const CARD_IMAGE =
-  'block aspect-[305/317] overflow-hidden rounded-[28px] shadow-[0_3px_20px_rgba(0,0,0,0.05)] max-xs:rounded-[18px]'
+  'block aspect-[305/317] overflow-hidden rounded-[28px] max-xs:rounded-[18px]'
 const NOTCH =
   "pointer-events-none absolute right-0 bottom-0 size-[calc(var(--arrow)+var(--gap))] rounded-tl-[calc(var(--arrow)/2+var(--gap))] bg-bg before:absolute before:right-full before:bottom-0 before:size-(--fillet) before:bg-[radial-gradient(circle_at_0_0,transparent_var(--fillet),var(--color-bg)_var(--fillet))] before:content-[''] after:absolute after:right-0 after:bottom-full after:size-(--fillet) after:bg-[radial-gradient(circle_at_0_0,transparent_var(--fillet),var(--color-bg)_var(--fillet))] after:content-['']"
 const ARROW =
@@ -84,41 +84,56 @@ function Portfolio() {
 }
 
 function ProjectCard({ project }) {
-  const link = projectLink(project)
+  // Every card gets the notch and arrow, as in the design. Without a project
+  // link the card opens the full mockup instead; with neither it is static.
+  const href = projectLink(project) || project.mockup?.url
   const picture = (
     <span className={CARD_IMAGE}>
       {project.mockup ? (
         <img
           src={project.mockup.url}
-          alt={link ? '' : project.mockup.alt}
+          alt={href ? '' : project.mockup.alt}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
           width="305"
           height="317"
           loading="lazy"
         />
       ) : (
-        <span className="flex size-full items-center justify-center bg-accent p-6 pb-20 text-center font-display text-[26px] leading-tight font-bold text-primary" aria-hidden={link ? true : undefined}>
+        <span className="flex size-full items-center justify-center bg-accent p-6 pb-20 text-center font-display text-[26px] leading-tight font-bold text-primary" aria-hidden={href ? true : undefined}>
           {project.title}
         </span>
       )}
     </span>
   )
 
-  if (!link) return <div className={CARD}>{picture}</div>
+  const corner = (
+    <>
+      <span className={NOTCH} aria-hidden="true" />
+      <span className={ARROW} aria-hidden="true">
+        <Icon name="arrowUpRight" size={40} />
+      </span>
+    </>
+  )
+
+  if (!href) {
+    return (
+      <div className={CARD}>
+        {picture}
+        {corner}
+      </div>
+    )
+  }
 
   return (
     <a
-      href={link}
+      href={href}
       target="_blank"
       rel="noreferrer"
       className={`${CARD} transition-transform duration-250 hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:hover:translate-y-0`}
       aria-label={`${project.title}${project.summary ? `: ${project.summary}` : ''}`}
     >
       {picture}
-      <span className={NOTCH} aria-hidden="true" />
-      <span className={ARROW} aria-hidden="true">
-        <Icon name="arrowUpRight" size={40} />
-      </span>
+      {corner}
     </a>
   )
 }
