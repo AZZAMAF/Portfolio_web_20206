@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useContent } from '../../lib/content.jsx'
 import StarIcon from '../ui/StarIcon/index.js'
 import heroCircle from '../../assets/hero-circle.svg'
@@ -16,7 +17,29 @@ const PILL_LIGHT = 'bg-white text-primary'
 const CV_PILL =
   'inline-flex items-center justify-center whitespace-nowrap rounded-[21px] border-2 border-primary bg-primary px-6 py-1.5 font-sans text-[20px] font-medium text-white no-underline shadow-[7px_3px_2px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none max-md:hidden'
 
+// The design stage is 900px tall. On short laptop screens it is scaled
+// down so the portrait and the marquee under it fit in the first screen.
+const STAGE = 900
+const VISIBLE = 840 // the marquee overlaps the stage below this line
+const CHROME = 188 // navbar + top padding + a peek of the marquee
+
+function useStageScale() {
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const update = () => {
+      const byHeight = (window.innerHeight - CHROME) / VISIBLE
+      const byWidth = (window.innerWidth - 64) / STAGE
+      setScale(Math.min(1, Math.max(0.6, Math.min(byHeight, byWidth))))
+    }
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+  return scale
+}
+
 function Hero() {
+  const scale = useStageScale()
   const { site, sections } = useContent()
   const hero = sections.hero
   if (!hero) return null
@@ -24,8 +47,8 @@ function Hero() {
   const hasBadge = Boolean(hero.badge_years || hero.badge_label)
 
   return (
-    <section id="home" className="relative w-full scroll-mt-20 pt-[56px] max-lg:pt-6 max-md:pt-0" aria-label="Hero">
-      <div className="relative -left-4 mx-auto h-[900px] w-[900px] max-w-full max-lg:left-0 max-lg:flex max-lg:h-auto max-lg:w-full max-lg:max-w-[640px] max-lg:flex-col max-lg:items-center max-lg:px-6 max-lg:pt-6 max-md:block max-md:h-[120vw] max-md:max-w-none max-md:p-0">
+    <section id="home" className="relative w-full scroll-mt-20 pt-[56px] max-lg:pt-6 max-md:pt-0" aria-label="Hero" style={{ '--hero-s': scale }}>
+      <div className="relative -left-4 mx-auto h-[900px] w-[900px] max-w-full origin-top lg:mb-[calc((var(--hero-s)-1)*900px)] lg:scale-(--hero-s) max-lg:left-0 max-lg:flex max-lg:h-auto max-lg:w-full max-lg:max-w-[640px] max-lg:flex-col max-lg:items-center max-lg:px-6 max-lg:pt-6 max-md:block max-md:h-[120vw] max-md:max-w-none max-md:p-0">
         {/* ── Layers 1 + 2: gradient circle, portrait and its soft shadow ── */}
         <div className="pointer-events-none absolute inset-0 max-lg:relative max-lg:inset-auto max-lg:order-4 max-lg:mt-4 max-lg:flex max-lg:w-full max-lg:justify-center max-md:absolute max-md:inset-0 max-md:m-0 max-md:block">
           <img
