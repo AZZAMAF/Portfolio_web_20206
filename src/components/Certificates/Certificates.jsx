@@ -12,14 +12,26 @@ const ICONS = ['award', 'shield', 'star']
 const ICON_TONES = ['bg-accent/20 text-[#a07400]', 'bg-primary/10 text-primary']
 const CARD =
   'flex h-full w-[280px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[#e2d8c6] bg-surface p-[17px] text-left shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-[border-color,transform] duration-200 max-md:w-[240px]'
+const ARROW =
+  'flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-transparent text-[20px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white max-md:size-8 max-md:text-[16px]'
 const CARD_ACTIVE = 'cursor-pointer hover:-translate-y-1 hover:border-primary'
 
 function Certificates() {
   const { certificates, sections } = useContent()
   const intro = sections.certificates_intro
   const [openIndex, setOpenIndex] = useState(null)
+  const rowRef = useRef(null)
 
   if (!intro || certificates.length === 0) return null
+
+  // Arrow buttons page the row by most of its visible width. The native
+  // scrollbar is hidden; touch and trackpad scrolling still work.
+  const page = (direction) => {
+    const row = rowRef.current
+    if (!row) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' })
+  }
 
   return (
     <section id="certificates" className="w-full scroll-mt-20 pt-10 pb-24 max-lg:pb-16" aria-labelledby="certificates-title">
@@ -32,14 +44,22 @@ function Certificates() {
             align="left"
             titleClassName="normal-case"
           />
-          {intro.scroll_label ? (
-            <span className="mb-3 flex shrink-0 items-center gap-1 font-body text-[16px] font-medium text-[#554243] max-md:mb-1 max-md:text-[12px]" aria-hidden="true">
-              {intro.scroll_label} <span className="text-[1.25em] leading-none">&rarr;</span>
-            </span>
-          ) : null}
+          <div className="mb-3 flex shrink-0 items-center gap-3 max-md:mb-1">
+            {intro.scroll_label ? (
+              <span className="font-body text-[16px] font-medium text-[#554243] max-md:hidden" aria-hidden="true">
+                {intro.scroll_label}
+              </span>
+            ) : null}
+            <button type="button" onClick={() => page(-1)} aria-label="Previous certificates" className={ARROW}>
+              &larr;
+            </button>
+            <button type="button" onClick={() => page(1)} aria-label="Next certificates" className={ARROW}>
+              &rarr;
+            </button>
+          </div>
         </div>
       </div>
-      <ul className="mx-auto mt-10 flex max-w-wide snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-8 px-8 pt-1 pb-3 max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4">
+      <ul ref={rowRef} className="mx-auto mt-10 flex max-w-wide snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-mandatory gap-4 overflow-x-auto scroll-px-8 px-8 pt-1 pb-3 max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4">
         {certificates.map((cert, index) => (
           <li key={cert.id} className="flex">
             <CertificateCard cert={cert} index={index} onOpen={() => setOpenIndex(index)} />
