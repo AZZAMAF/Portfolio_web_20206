@@ -67,6 +67,7 @@ Tetap 3 persona. Freelance client dan pihak sekolah/akademi dari PRD lama digabu
 | FR-25 | CRUD untuk kategori, marquee items, social links, contact info | US-19 |
 | FR-26 | Seed script yang mengimpor `content.js` ke DB | US-01 |
 | FR-27 | `sitemap.xml` dan `robots.txt` | US-04 |
+| FR-28 | Setiap write admin yang berhasil (create/update/delete/reorder) menulis satu baris ke content\_audit\_log lewat satu middleware. Tanpa diff, tanpa UI di MVP. Effort S, sekitar 1–2 jam \[estimasi\] | Metrik frekuensi update konten |
 
 ### Konten yang bisa diedit di admin, per section (bahan ERD)
 
