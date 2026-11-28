@@ -12,6 +12,11 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal YYYY-MM-
 const nullableDate = z.preprocess((v) => (v === '' || v === undefined ? null : v), isoDate.nullable()).default(null)
 const slug = z.string().trim().max(140).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Huruf kecil, angka, dan tanda hubung saja')
 const published = z.boolean().default(false)
+// "x% y%" focal point for object-position; empty means centred
+const focus = z.preprocess(
+  (v) => (v === '' || v === null || v === undefined ? '50% 50%' : v),
+  z.string().regex(/^(100|\d{1,2})% (100|\d{1,2})%$/, 'Format titik fokus: "x% y%"'),
+)
 
 export const NAV_ANCHORS = ['#home', '#about', '#service', '#certificates', '#experience', '#project', '#contact']
 
@@ -113,6 +118,7 @@ export const resources = {
       end_date: nullableDate,
       description: text(2000),
       photo_id: nullableId,
+      photo_focus: focus,
       highlight_1_label: optionalText(40),
       highlight_1_value: optionalText(80),
       highlight_2_label: optionalText(40),

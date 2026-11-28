@@ -85,6 +85,7 @@ export default function ResourcePage({ resource, media, reloadMedia }) {
                 reloadMedia={reloadMedia}
                 categories={categories || []}
                 experiences={experiences || []}
+                record={editing.data}
               />
             </Field>
           ))}

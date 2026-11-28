@@ -42,7 +42,7 @@ export function Field({ label, hint, children }) {
 }
 
 /** Controlled input for one field definition from resources.js. */
-export function FieldInput({ field, value, onChange, media, categories, experiences, reloadMedia }) {
+export function FieldInput({ field, value, onChange, media, categories, experiences, reloadMedia, record }) {
   const set = (v) => onChange(field.name, v)
   switch (field.type) {
     case 'textarea':
@@ -100,6 +100,10 @@ export function FieldInput({ field, value, onChange, media, categories, experien
           {categories.length === 0 ? <span className="text-[13px] text-muted">Belum ada kategori.</span> : null}
         </span>
       )
+    case 'focus': {
+      const image = media.find((m) => m.id === record?.[field.imageField])
+      return <FocusPicker value={value} onChange={set} image={image} />
+    }
     case 'media':
       return <MediaPicker value={value} onChange={set} media={media} accept={field.accept} reloadMedia={reloadMedia} />
     default:
@@ -108,6 +112,70 @@ export function FieldInput({ field, value, onChange, media, categories, experien
 }
 
 const isImage = (m) => m.mimeType?.startsWith('image/')
+
+const parseFocus = (value) => {
+  const match = /^(\d{1,3})% (\d{1,3})%$/.exec(value || '')
+  return match ? [Number(match[1]), Number(match[2])] : [50, 50]
+}
+const clampPct = (n) => Math.round(Math.min(100, Math.max(0, n)))
+
+/**
+ * Focal point picker: click (or use the arrow keys on) the photo to choose
+ * the part that stays in view when the card crops it. Shows how the photo
+ * is framed on the desktop and phone cards.
+ */
+export function FocusPicker({ value, onChange, image }) {
+  const [x, y] = parseFocus(value)
+  if (!image) return <span className="text-[13px] text-muted">Pilih foto dulu, lalu atur posisinya di sini.</span>
+
+  const setPoint = (nx, ny) => onChange(`${clampPct(nx)}% ${clampPct(ny)}%`)
+  const position = `${x}% ${y}%`
+
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      {/* pointerdown, not click: a click on the field label is forwarded here as a click */}
+      <button
+        type="button"
+        className="relative block max-w-[360px] cursor-crosshair overflow-hidden rounded-md border border-black/10 p-0"
+        aria-label={`Titik fokus foto: ${position}. Klik foto atau pakai tombol panah untuk menggeser.`}
+        onPointerDown={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect()
+          setPoint(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100)
+        }}
+        onKeyDown={(event) => {
+          const step = event.shiftKey ? 10 : 2
+          const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
+          const move = moves[event.key]
+          if (!move) return
+          event.preventDefault()
+          setPoint(x + move[0], y + move[1])
+        }}
+      >
+        <img src={image.url} alt="" className="block max-h-64 w-auto select-none" draggable="false" />
+        <span
+          className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,0.5)]"
+          style={{ left: `${x}%`, top: `${y}%` }}
+        />
+      </button>
+      <div className="flex flex-col gap-2 text-[12px] text-muted">
+        <span>Hasil di card:</span>
+        <div className="flex items-end gap-3">
+          <figure className="flex flex-col gap-1">
+            <img src={image.url} alt="" className="aspect-[5/4] w-40 rounded-md object-cover" style={{ objectPosition: position }} />
+            <figcaption>Desktop</figcaption>
+          </figure>
+          <figure className="flex flex-col gap-1">
+            <img src={image.url} alt="" className="aspect-[4/3] w-32 rounded-md object-cover" style={{ objectPosition: position }} />
+            <figcaption>HP</figcaption>
+          </figure>
+        </div>
+        <span>
+          Titik: {position}. Klik fotonya, atau fokus lalu pakai tombol panah (Shift = langkah besar).
+        </span>
+      </div>
+    </div>
+  )
+}
 
 /** Pick an existing media item or upload a new one in place. */
 export function MediaPicker({ value, onChange, media, accept = 'image', reloadMedia }) {

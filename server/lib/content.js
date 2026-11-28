@@ -88,6 +88,7 @@ async function buildContent() {
       endDate: row.end_date,
       description: row.description,
       photo: m(row.photo_id),
+      photoFocus: row.photo_focus || '50% 50%',
       // A highlight shows only when both its label and value are filled
       highlights: [
         [row.highlight_1_label, row.highlight_1_value],

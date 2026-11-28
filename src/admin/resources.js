@@ -43,6 +43,7 @@ export const RESOURCES = [
       { name: 'end_date', label: 'Selesai (kosong = sekarang)', type: 'date' },
       { name: 'description', label: 'Deskripsi', type: 'textarea', max: 2000 },
       { name: 'photo_id', label: 'Foto', type: 'media' },
+      { name: 'photo_focus', label: 'Posisi foto di card (klik bagian foto yang mau ditonjolkan)', type: 'focus', imageField: 'photo_id' },
       { name: 'highlight_1_label', label: 'Highlight 1: label (mis. "Taught")', max: 40 },
       { name: 'highlight_1_value', label: 'Highlight 1: isi (mis. "UI/UX design")', max: 80 },
       { name: 'highlight_2_label', label: 'Highlight 2: label', max: 40 },
@@ -106,6 +107,6 @@ export const emptyRecord = (resource) =>
   Object.fromEntries(
     resource.fields.map((f) => [
       f.name,
-      f.type === 'checkbox' ? false : f.type === 'categories' ? [] : f.name === 'platform' ? 'linkedin' : f.type === 'media' || f.type === 'experience' ? null : '',
+      f.type === 'checkbox' ? false : f.type === 'categories' ? [] : f.name === 'platform' ? 'linkedin' : f.type === 'media' || f.type === 'experience' ? null : f.type === 'focus' ? '50% 50%' : '',
     ]),
   )
