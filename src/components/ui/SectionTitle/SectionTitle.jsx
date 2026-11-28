@@ -5,7 +5,6 @@
  *  - title: string (required) — rendered as an <h2>; uppercased unless
  *    `titleClassName` overrides it, so the data keeps sentence case.
  *  - label: string (optional) — small uppercase kicker, e.g. "Career Path".
- *    The leading em dash is added here, not by the data.
  *  - id: string (optional) — id applied to the <h2>, for aria-labelledby.
  *  - align: 'center' | 'left' (default: 'center')
  *  - className / labelClassName / titleClassName: extra classes
@@ -20,7 +19,7 @@ function SectionTitle({ title, label, id, align = 'center', className = '', labe
     <div className={`flex w-full flex-col gap-4 ${ALIGN[align]} ${className}`.trim()}>
       {label ? (
         <p
-          className={`m-0 before:content-['—_'] ${labelClassName || 'font-body text-[14px] font-semibold tracking-[0.16em] text-primary uppercase'}`}
+          className={`m-0 ${labelClassName || 'font-body text-[14px] font-semibold tracking-[0.16em] text-primary uppercase'}`}
         >
           {label}
         </p>
