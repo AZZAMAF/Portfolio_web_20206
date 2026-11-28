@@ -70,7 +70,7 @@ function ContactCTA() {
         src={silverStars}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute top-[84px] right-[5%] h-auto w-[233px] max-lg:top-6 max-lg:w-[120px] max-md:hidden"
+        className="pointer-events-none absolute top-[84px] right-[5%] h-auto w-[233px] mix-blend-multiply max-lg:top-6 max-lg:w-[120px] max-md:hidden"
         width="233"
         height="234"
         loading="lazy"
