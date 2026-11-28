@@ -1,0 +1,223 @@
+/* ============================================================
+   CONTACT CTA
+   Figma node 70:765 (1440 wide, 98px vertical padding). Heading 64px
+   slate (#344054) with a maroon accent, 799px wide; 832x86 pill form
+   with a 1px maroon border, peach mail chip and maroon Send button;
+   three highlights in a 770px row below.
+   ============================================================ */
+
+.cta {
+  position: relative;
+  width: 100%;
+  padding: 98px 0;
+}
+
+.stars {
+  position: absolute;
+  top: 84px;
+  right: 5%;
+  width: 233px;
+  height: auto;
+  pointer-events: none;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.title {
+  max-width: 799px;
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-align: center;
+  color: var(--color-slate);
+}
+
+.accent {
+  color: var(--color-primary);
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 832px;
+  height: 86px;
+  padding: 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: 50px;
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(7.5px);
+}
+
+.form:focus-within {
+  box-shadow: 0 0 0 3px rgba(118, 34, 42, 0.15);
+}
+
+.mailIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 58px;
+  border-radius: 50px;
+  background-color: var(--color-peach);
+  color: var(--color-primary);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 500;
+  color: #000000;
+}
+
+.input::placeholder {
+  color: #000000;
+  opacity: 0.85;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.submit {
+  flex-shrink: 0;
+  height: 58px;
+  padding: 0 40px;
+  border: 0;
+  border-radius: 60px;
+  background-color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.submit:hover:not(:disabled) {
+  background-color: #5d1923;
+  transform: translateY(-1px);
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.status {
+  min-height: 1.6em;
+  margin-top: var(--space-1);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.statusError {
+  color: #c0392b;
+}
+
+.highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 770px;
+}
+
+.highlight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  color: #000000;
+}
+
+.highlightIcon {
+  color: #000000;
+}
+
+/* ============================================================
+   TABLET + MOBILE
+   ============================================================ */
+@media (max-width: 1023px) {
+  .cta {
+    padding: 72px 0;
+  }
+
+  .stars {
+    top: 24px;
+    width: 120px;
+  }
+
+  .container {
+    padding: 0 var(--space-3);
+  }
+
+  .title {
+    font-size: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .stars {
+    display: none;
+  }
+
+  .highlights {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (max-width: 479px) {
+  .container {
+    padding: 0 var(--space-2);
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .form {
+    height: 64px;
+    padding: 8px;
+    gap: var(--space-1);
+  }
+
+  .mailIcon {
+    width: 44px;
+    height: 46px;
+  }
+
+  .input {
+    font-size: 16px;
+  }
+
+  .submit {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 16px;
+  }
+}

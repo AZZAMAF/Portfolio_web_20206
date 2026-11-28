@@ -1,0 +1,387 @@
+/* ============================================================
+   PORTFOLIO
+   Figma node 188:721 (1275px wide). Heading Playfair 80px, black lead
+   + maroon accent; outline chips (Inter 600 24px, 2px maroon, 12px
+   radius, 19px gap); 2-column grid of ticket-shaped cards (~623x724,
+   27px gap) alternating maroon / cream in a checkerboard.
+
+   The ticket notches are painted with background-coloured circles on
+   an overlay so the shape works without the Figma "Subtract" SVGs.
+   ============================================================ */
+
+.portfolio {
+  position: relative;
+  width: 100%;
+  padding: 40px 0 120px;
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  right: 8%;
+  width: 186px;
+  height: auto;
+  transform: rotate(180deg);
+  pointer-events: none;
+}
+
+.container {
+  max-width: 1275px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+  max-width: 845px;
+  margin: 0 auto 80px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--color-heading);
+}
+
+.accent {
+  display: block;
+  color: var(--color-primary);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 19px;
+}
+
+.chip {
+  padding: 12px 24px;
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.chip:hover {
+  background-color: rgba(118, 34, 42, 0.08);
+}
+
+.chipActive,
+.chipActive:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.empty {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 27px;
+  animation: gridIn 300ms ease-out;
+}
+
+.card {
+  --notch-corner: 26px;
+  --notch-side: 18px;
+  --card-pad-x: 43px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 724px;
+  padding: 63px var(--card-pad-x) 48px;
+  transition: transform 250ms ease;
+}
+
+/* Ticket notches: four corners + both sides at the divider line */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --c: var(--color-bg);
+  background:
+    radial-gradient(circle var(--notch-corner) at 0 0, var(--c) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-corner) at 100% 0, var(--c) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-corner) at 0 100%, var(--c) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-corner) at 100% 100%, var(--c) 97%, transparent 100%);
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+/* Checkerboard on the 2-column grid: maroon, cream / cream, maroon */
+.card {
+  background-color: var(--color-cream-card);
+  color: var(--color-primary);
+}
+
+.card:nth-child(4n + 1),
+.card:nth-child(4n) {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.media {
+  aspect-ratio: 533 / 337;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.placeholder {
+  background-color: rgba(118, 34, 42, 0.08);
+}
+
+.card:nth-child(4n + 1) .placeholder,
+.card:nth-child(4n) .placeholder {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--color-cream);
+}
+
+/* Dotted rule with the side notches (Figma vector 161:678). Kept in flow
+   and full-bleed so the notches always line up with the rule. */
+.divider {
+  position: relative;
+  display: block;
+  height: calc(var(--notch-side) * 2);
+  margin: 48px calc(var(--card-pad-x) * -1) 0;
+  background:
+    radial-gradient(circle var(--notch-side) at 0 50%, var(--color-bg) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-side) at 100% 50%, var(--color-bg) 97%, transparent 100%);
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 4px dotted #1d0a0c;
+  opacity: 0.85;
+}
+
+.body {
+  padding-top: 40px;
+}
+
+.category {
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 35px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.text {
+  margin-top: 6px;
+  font-family: var(--font-sans);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-align: justify;
+}
+
+.more {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@keyframes gridIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   TABLET (< 1024px)
+   ============================================================ */
+@media (max-width: 1023px) {
+  .portfolio {
+    padding-bottom: 72px;
+  }
+
+  .stars {
+    width: 110px;
+    right: 4%;
+  }
+
+  .container {
+    padding: 0 var(--space-3);
+  }
+
+  .header {
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+
+  .title {
+    font-size: 56px;
+  }
+
+  .chip {
+    padding: 10px 18px;
+    font-size: 18px;
+  }
+
+  .card {
+    min-height: 0;
+    padding: 40px var(--card-pad-x) 36px;
+  }
+
+  .card {
+    --card-pad-x: 28px;
+  }
+
+  .divider {
+    margin-top: 32px;
+  }
+
+  .body {
+    padding-top: 24px;
+  }
+
+  .cardTitle {
+    font-size: 26px;
+  }
+
+  .text {
+    font-size: 17px;
+    text-align: left;
+  }
+}
+
+/* ============================================================
+   MOBILE (< 768px): one column
+   ============================================================ */
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .stars {
+    display: none;
+  }
+
+  /* One column: plain alternation */
+  .card:nth-child(n) {
+    background-color: var(--color-cream-card);
+    color: var(--color-primary);
+  }
+
+  .card:nth-child(odd) {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .card:nth-child(n) .placeholder {
+    background-color: rgba(118, 34, 42, 0.08);
+    color: var(--color-primary);
+  }
+
+  .card:nth-child(odd) .placeholder {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-cream);
+  }
+}
+
+@media (max-width: 479px) {
+  .container {
+    padding: 0 var(--space-2);
+  }
+
+  .title {
+    font-size: 40px;
+  }
+
+  .filters {
+    gap: 10px;
+  }
+
+  .chip {
+    padding: 8px 14px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+
+  .card {
+    --notch-corner: 18px;
+    --notch-side: 14px;
+    padding: 32px var(--card-pad-x) 30px;
+  }
+
+  .card {
+    --card-pad-x: 22px;
+  }
+
+  .divider::before {
+    left: 20px;
+    right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    animation: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}
