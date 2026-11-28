@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { portfolioSection, projectCategories, projects } from '../../data/content.js'
+import { useContent } from '../../lib/content.jsx'
 import silverStars from '../../assets/image 303.png'
 
 // Ticket-shaped card. The notches are page-coloured radial "bites" painted
@@ -24,13 +24,23 @@ const placeholderTone = (index) =>
       : 'md:bg-[rgba(118,34,42,0.08)] md:text-primary'
   }`
 
-function Portfolio() {
-  const [category, setCategory] = useState(projectCategories[0])
+const ALL = 'all'
+const projectLink = (project) => project.liveUrl || project.repoUrl || project.figmaUrl
 
+function Portfolio() {
+  const { projects, categories, sections } = useContent()
+  const intro = sections.portfolio_intro
+  const [category, setCategory] = useState(ALL) // ALL or a category id
+
+  const categoryNames = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories])
+  // US-16: a project with several categories shows under each of them.
   const visible = useMemo(
-    () => (category === projectCategories[0] ? projects : projects.filter((p) => p.category === category)),
-    [category]
+    () => (category === ALL ? projects : projects.filter((p) => p.categoryIds.includes(category))),
+    [category, projects],
   )
+  const chips = [{ id: ALL, name: intro?.all_label }, ...categories]
+
+  if (!intro) return null
 
   return (
     <section id="project" className="relative w-full pt-10 pb-[120px] max-lg:pb-[72px]" aria-labelledby="portfolio-title">
@@ -47,36 +57,36 @@ function Portfolio() {
       <div className="mx-auto max-w-wide px-8 max-lg:px-6 max-xs:px-4">
         <div className="mx-auto mb-20 flex max-w-[845px] flex-col items-center gap-12 max-lg:mb-12 max-lg:gap-8">
           <h2 id="portfolio-title" className="m-0 text-center font-display text-[80px] leading-none font-bold text-heading max-lg:text-[56px] max-xs:text-[40px]">
-            {portfolioSection.titleLead}
-            <span className="block text-primary">{portfolioSection.titleAccent}</span>
+            {intro.title_lead}
+            <span className="block text-primary">{intro.title_accent}</span>
           </h2>
 
           <div className="flex flex-wrap justify-center gap-[19px] max-xs:gap-2.5" role="group" aria-label="Filter projects by category">
-            {projectCategories.map((item) => (
+            {chips.map(({ id, name }) => (
               <button
-                key={item}
+                key={id}
                 type="button"
-                className={`cursor-pointer rounded-xl border-2 border-primary px-6 py-3 font-sans text-[24px] font-semibold transition-colors duration-200 max-lg:px-[18px] max-lg:py-2.5 max-lg:text-[18px] max-xs:rounded-[10px] max-xs:px-3.5 max-xs:py-2 max-xs:text-[15px] ${item === category ? 'bg-primary text-white' : 'bg-transparent text-primary hover:bg-[rgba(118,34,42,0.08)]'}`}
-                aria-pressed={item === category}
-                onClick={() => setCategory(item)}
+                className={`cursor-pointer rounded-xl border-2 border-primary px-6 py-3 font-sans text-[24px] font-semibold transition-colors duration-200 max-lg:px-[18px] max-lg:py-2.5 max-lg:text-[18px] max-xs:rounded-[10px] max-xs:px-3.5 max-xs:py-2 max-xs:text-[15px] ${id === category ? 'bg-primary text-white' : 'bg-transparent text-primary hover:bg-[rgba(118,34,42,0.08)]'}`}
+                aria-pressed={id === category}
+                onClick={() => setCategory(id)}
               >
-                {item}
+                {name}
               </button>
             ))}
           </div>
         </div>
 
         {visible.length === 0 ? (
-          <p className="text-center font-sans text-[20px] text-primary">{portfolioSection.emptyText}</p>
+          <p className="text-center font-sans text-[20px] text-primary">{intro.empty_text}</p>
         ) : (
           <ul className="grid animate-grid-in grid-cols-1 motion-reduce:animate-none md:grid-cols-2 md:gap-x-[27px]" key={category}>
             {visible.map((project, index) => (
-              <li key={project.title} className={`${CARD} ${cardTone(index)}`}>
+              <li key={project.id} className={`${CARD} ${cardTone(index)}`}>
                 <div className="aspect-[533/337] overflow-hidden rounded-3xl">
-                  {project.image ? (
+                  {project.mockup ? (
                     <img
-                      src={project.image}
-                      alt={`${project.title} preview`}
+                      src={project.mockup.url}
+                      alt={project.mockup.alt}
                       className="size-full object-cover"
                       width="533"
                       height="337"
@@ -92,18 +102,18 @@ function Portfolio() {
                 <span className="ticket-sides relative mx-[calc(var(--card-pad-x)*-1)] mt-12 block h-[calc(var(--notch-side)*2)] before:absolute before:top-1/2 before:right-9 before:left-9 before:-translate-y-1/2 before:border-t-4 before:border-dotted before:border-dot before:opacity-85 before:content-[''] max-lg:mt-8 max-xs:before:right-5 max-xs:before:left-5" aria-hidden="true" />
 
                 <div className="pt-10 max-lg:pt-6">
-                  <p className="font-label text-[15px] font-medium tracking-[0.08em] uppercase opacity-75">{project.category}</p>
+                  <p className="font-label text-[15px] font-medium tracking-[0.08em] uppercase opacity-75">{project.categoryIds.map((id) => categoryNames.get(id)).filter(Boolean).join(' · ')}</p>
                   <h3 className="m-0 font-sans text-[35px] leading-[1.5] font-extrabold tracking-[0.01em] max-lg:text-[26px]">{project.title}</h3>
                   <p className="mt-1.5 text-justify font-sans text-[23px] leading-[1.5] font-medium tracking-[0.01em] max-lg:text-left max-lg:text-[17px]">
-                    {project.text}{' '}
-                    {project.link ? (
+                    {project.summary}{' '}
+                    {projectLink(project) ? (
                       <a
-                        href={project.link}
+                        href={projectLink(project)}
                         className="whitespace-nowrap underline underline-offset-3"
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {portfolioSection.seeMoreLabel}
+                        {intro.see_more_label}
                         <span className="sr-only"> about {project.title}</span>
                       </a>
                     ) : null}

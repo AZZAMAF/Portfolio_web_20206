@@ -3,13 +3,11 @@ import Hero from './components/Hero/index.js'
 import Marquee from './components/Marquee/index.js'
 import About from './components/About/index.js'
 import Services from './components/Services/index.js'
+import Certificates from './components/Certificates/index.js'
 import Experience from './components/Experience/index.js'
 import Portfolio from './components/Portfolio/index.js'
 import ContactCTA from './components/ContactCTA/index.js'
 import Footer from './components/Footer/index.js'
-
-// Certificates (PRD 6.6) is not in the Figma design yet and has no content;
-// add it between Services and Experience once certificates are supplied.
 
 function App() {
   return (
@@ -26,6 +24,7 @@ function App() {
         <Marquee />
         <About />
         <Services />
+        <Certificates />
         <Experience />
         <Portfolio />
         <ContactCTA />

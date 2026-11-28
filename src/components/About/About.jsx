@@ -1,7 +1,10 @@
-import { about } from '../../data/content.js'
+import { useContent } from '../../lib/content.jsx'
 import SectionTitle from '../ui/SectionTitle/index.js'
 
 function About() {
+  const about = useContent().sections.about
+  if (!about) return null
+
   return (
     <section id="about" className="relative w-full scroll-mt-20 bg-bg pt-[51px] pb-[60px] max-lg:pt-14 max-lg:pb-12" aria-labelledby="about-title">
       <div className="mx-auto max-w-content px-8 max-lg:px-6">

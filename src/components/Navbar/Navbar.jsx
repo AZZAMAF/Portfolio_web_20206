@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { navItems, site } from '../../data/content.js'
+import { useState, useEffect, useRef } from 'react'
+import { useContent } from '../../lib/content.jsx'
 import logo from '../../assets/azzam ge.svg'
 
 // Map each section ID to its corresponding navigation item href.
@@ -25,6 +25,13 @@ const BAR = 'block h-0.5 w-full rounded-[2px] bg-white transition-[transform,opa
 const SECTION_IDS = ['home', 'about', 'service', 'certificates', 'experience', 'project', 'contact']
 
 function Navbar() {
+  const { sections } = useContent()
+  const navItems = sections.navbar?.items ?? []
+  const brandFirst = sections.navbar?.brand_first ?? ''
+  const brandLast = sections.navbar?.brand_last ?? ''
+  // Sections with their own nav item highlight it; others use the map.
+  const hrefsRef = useRef(new Set())
+  hrefsRef.current = new Set(navItems.map((item) => item.href))
   const [activeHref, setActiveHref] = useState('#home')
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -47,9 +54,9 @@ function Navbar() {
             (a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top)
           )
           const activeId = intersecting[0].target.id
-          if (SECTION_NAV_MAP[activeId]) {
-            setActiveHref(SECTION_NAV_MAP[activeId])
-          }
+          const ownHref = `#${activeId}`
+          if (hrefsRef.current.has(ownHref)) setActiveHref(ownHref)
+          else if (SECTION_NAV_MAP[activeId]) setActiveHref(SECTION_NAV_MAP[activeId])
         }
       },
       {
@@ -136,15 +143,15 @@ function Navbar() {
           <a
             href="#home"
             className="flex shrink-0 items-center gap-2 rounded-pill px-2.5 py-1 text-white no-underline transition-opacity duration-200 hover:opacity-90 focus-visible:outline-white focus-visible:outline-offset-2 max-xl:gap-1.5 max-xl:px-2 max-md:flex-1 max-md:justify-center"
-            aria-label={`${site.shortName} ${site.lastName}`}
+            aria-label={`${brandFirst} ${brandLast}`}
             onClick={() => handleNavClick('#home')}
           >
-            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{site.shortName}</span>
+            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{brandFirst}</span>
 
             {/* AAF mark from Figma ("azzam ge", node 60:1206) */}
             <img src={logo} alt="" aria-hidden="true" className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-white max-xl:size-[30px]" width="50" height="50" />
 
-            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{site.lastName}</span>
+            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{brandLast}</span>
           </a>
 
           {/* Right items: Project, Experience, Contact */}

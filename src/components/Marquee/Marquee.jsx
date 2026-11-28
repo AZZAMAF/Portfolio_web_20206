@@ -1,7 +1,10 @@
-import { marqueeItems } from '../../data/content.js'
+import { useContent } from '../../lib/content.jsx'
 import StarIcon from '../ui/StarIcon/index.js'
 
 function Marquee() {
+  const { marquee: marqueeItems } = useContent()
+  if (marqueeItems.length === 0) return null
+
   // Repeat items twice per group to ensure dense coverage across wide viewports
   const repeatedItems = [...marqueeItems, ...marqueeItems]
 

@@ -95,7 +95,6 @@ export function createApp({ serveClient = config.isProduction } = {}) {
     })
   }
 
-  // eslint-disable-next-line no-unused-vars
   app.use((error, req, res, _next) => {
     const httpError = toHttpError(error)
     if (!httpError) {
