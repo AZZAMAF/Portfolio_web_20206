@@ -93,7 +93,7 @@ function Experience() {
         />
 
         <div
-          className="mt-[72px] grid grid-cols-[minmax(0,607fr)_minmax(0,630fr)] items-start gap-[37.6px] rounded-xl max-lg:mt-10 max-lg:grid-cols-1 max-lg:gap-6"
+          className="mt-12 grid grid-cols-[minmax(0,607fr)_minmax(0,630fr)] items-start gap-12 rounded-xl max-lg:mt-10 max-lg:grid-cols-1 max-lg:gap-6"
           role="group"
           aria-roledescription="carousel"
           aria-label={intro.title}
@@ -127,9 +127,9 @@ function Experience() {
           </div>
 
           <div className="flex flex-col" aria-live={playing ? 'off' : 'polite'}>
-            <h3 className="m-0 font-display text-[46px] leading-[1.25] font-bold tracking-[-0.015em] text-heading max-lg:text-[34px] max-xs:text-[28px]">{item.title}</h3>
+            <h3 className="m-0 font-display text-title font-bold tracking-[-0.01em] text-heading">{item.title}</h3>
             {meta ? <p className="font-label text-[17px] font-medium tracking-[0.01em] text-muted uppercase">{meta}</p> : null}
-            <p className="mt-8 min-h-[7.5em] text-justify font-sans text-[23px] leading-[1.5] font-medium tracking-[0.01em] text-primary max-lg:mt-4 max-lg:min-h-0 max-lg:text-left max-lg:text-[18px] max-xs:text-[16px]">{item.text}</p>
+            <p className="mt-5 min-h-[7.5em] max-w-[60ch] font-sans text-copy font-medium text-primary max-lg:mt-4 max-lg:min-h-0">{item.text}</p>
 
             {total > 1 ? (
               <div className="mt-8 flex items-center justify-between">

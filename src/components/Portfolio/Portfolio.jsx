@@ -56,7 +56,7 @@ function Portfolio() {
 
       <div className="mx-auto max-w-wide px-8 max-lg:px-6 max-xs:px-4">
         <div className="mx-auto mb-20 flex max-w-[845px] flex-col items-center gap-12 max-lg:mb-12 max-lg:gap-8">
-          <h2 id="portfolio-title" className="m-0 text-center font-display text-[80px] leading-none font-bold text-heading max-lg:text-[56px] max-xs:text-[40px]">
+          <h2 id="portfolio-title" className="m-0 text-center font-display text-display font-bold text-heading">
             {intro.title_lead}
             <span className="block text-primary">{intro.title_accent}</span>
           </h2>
@@ -66,7 +66,7 @@ function Portfolio() {
               <button
                 key={id}
                 type="button"
-                className={`cursor-pointer rounded-xl border-2 border-primary px-6 py-3 font-sans text-[24px] font-semibold transition-colors duration-200 max-lg:px-[18px] max-lg:py-2.5 max-lg:text-[18px] max-xs:rounded-[10px] max-xs:px-3.5 max-xs:py-2 max-xs:text-[15px] ${id === category ? 'bg-primary text-white' : 'bg-transparent text-primary hover:bg-[rgba(118,34,42,0.08)]'}`}
+                className={`cursor-pointer rounded-xl border-2 border-primary px-5 py-2 font-sans text-[16px] font-semibold transition-colors duration-200 max-lg:px-4 max-lg:py-2 max-lg:text-[15px] max-xs:rounded-[10px] max-xs:px-3.5 max-xs:py-2 max-xs:text-[15px] ${id === category ? 'bg-primary text-white' : 'bg-transparent text-primary hover:bg-[rgba(118,34,42,0.08)]'}`}
                 aria-pressed={id === category}
                 onClick={() => setCategory(id)}
               >
@@ -103,8 +103,8 @@ function Portfolio() {
 
                 <div className="pt-10 max-lg:pt-6">
                   <p className="font-label text-[15px] font-medium tracking-[0.08em] uppercase opacity-75">{project.categoryIds.map((id) => categoryNames.get(id)).filter(Boolean).join(' · ')}</p>
-                  <h3 className="m-0 font-sans text-[35px] leading-[1.5] font-extrabold tracking-[0.01em] max-lg:text-[26px]">{project.title}</h3>
-                  <p className="mt-1.5 text-justify font-sans text-[23px] leading-[1.5] font-medium tracking-[0.01em] max-lg:text-left max-lg:text-[17px]">
+                  <h3 className="m-0 font-sans text-title font-extrabold tracking-[0.01em]">{project.title}</h3>
+                  <p className="mt-1.5 font-sans text-copy font-medium">
                     {project.summary}{' '}
                     {projectLink(project) ? (
                       <a

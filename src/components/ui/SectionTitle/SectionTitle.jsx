@@ -27,7 +27,7 @@ function SectionTitle({ title, label, id, align = 'center', className = '', labe
       ) : null}
       <h2
         id={id}
-        className={`m-0 font-display text-[64px] font-bold leading-[1.1] text-heading max-lg:text-[48px] max-xs:text-[36px] ${titleClassName}`}
+        className={`m-0 font-display text-display font-bold text-heading ${titleClassName}`}
       >
         {title}
       </h2>

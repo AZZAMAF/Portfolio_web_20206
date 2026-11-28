@@ -77,7 +77,7 @@ function ContactCTA() {
       />
 
       <div className="mx-auto flex max-w-[880px] flex-col items-center px-8 max-lg:px-6 max-xs:px-4">
-        <h2 id="contact-title" className="m-0 mb-8 max-w-[799px] text-center font-body text-[64px] leading-[1.2] font-bold tracking-[-0.015em] text-slate max-lg:text-[44px] max-xs:text-[32px]">
+        <h2 id="contact-title" className="m-0 mb-8 max-w-[799px] text-center font-body text-display font-bold tracking-[-0.015em] text-slate">
           {contactSection.title_lead}{' '}
           <span className="text-primary">{contactSection.title_accent}</span>
         </h2>

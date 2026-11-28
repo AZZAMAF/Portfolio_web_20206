@@ -9,7 +9,7 @@ function About() {
     <section id="about" className="relative w-full scroll-mt-20 bg-bg pt-[51px] pb-[60px] max-lg:pt-14 max-lg:pb-12" aria-labelledby="about-title">
       <div className="mx-auto max-w-content px-8 max-lg:px-6">
         <SectionTitle id="about-title" title={about.title} />
-        <p className="mx-auto mt-8 max-w-[1250px] text-center font-sans text-[32px] leading-[normal] font-medium text-primary max-lg:mt-8 max-lg:text-[22px] max-lg:leading-8 max-xs:text-[18px] max-xs:leading-7">{about.text}</p>
+        <p className="mx-auto mt-8 max-w-[62ch] text-center font-sans text-lead font-medium text-primary max-lg:mt-6">{about.text}</p>
       </div>
     </section>
   )

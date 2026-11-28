@@ -49,7 +49,7 @@ export const RESOURCES = [
   {
     key: 'projects',
     title: 'Projects',
-    hint: 'Minimal satu link (live, repo, atau Figma) sebelum publish.',
+    hint: 'Link opsional. Tanpa link, kartu tetap tampil tapi tanpa tombol See more.',
     summary: (r) => r.title,
     fields: [
       { name: 'title', label: 'Judul', max: 120 },

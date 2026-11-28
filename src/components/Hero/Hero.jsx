@@ -13,9 +13,10 @@ import heroCircle from '../../assets/hero-circle.svg'
 const PILL =
   'inline-flex items-center justify-center whitespace-nowrap rounded-[21px] border-[2.3px] border-primary px-[30px] py-[4.6px] font-sans text-[32.5px] leading-[normal] font-medium tracking-[-0.015em] no-underline shadow-[7px_3px_2px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none max-lg:px-6 max-lg:py-1.5 max-lg:text-[20px] max-md:rounded-pill max-md:border max-md:px-5 max-md:py-0.5 max-md:font-body max-md:text-[14px] max-md:tracking-normal max-md:shadow-none'
 const PILL_LIGHT = 'bg-white text-primary'
-// Smaller filled pill for the optional CV download (not in the design).
-const CV_PILL =
-  'inline-flex items-center justify-center whitespace-nowrap rounded-[21px] border-2 border-primary bg-primary px-6 py-1.5 font-sans text-[20px] font-medium text-white no-underline shadow-[7px_3px_2px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none max-md:hidden'
+// The CV download is a quiet text link under the main "Let's Talk" pill,
+// so the hero keeps one primary action (it is not in the Figma frame).
+const CV_LINK =
+  'inline-flex items-center gap-1.5 pl-1 font-sans text-[16px] font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors duration-200 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary max-md:hidden'
 
 // The design stage is 900px tall. On short laptop screens it is scaled
 // down so the portrait and the marquee under it fit in the first screen.
@@ -121,8 +122,8 @@ function Hero() {
             {hero.cta_secondary_label}
           </a>
           {site.cvUrl ? (
-            <a href={site.cvUrl} download className={CV_PILL}>
-              {hero.cta_primary_label}
+            <a href={site.cvUrl} download className={CV_LINK}>
+              {hero.cta_primary_label} <span aria-hidden="true">&darr;</span>
             </a>
           ) : null}
         </div>

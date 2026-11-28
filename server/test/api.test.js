@@ -156,9 +156,10 @@ describe('admin CRUD (FR-25, FR-28)', () => {
     assert.equal(res.status, 409)
   })
 
-  test('publishing a project without a link is refused by the DB', async () => {
+  test('a project can be published without a link', async () => {
     const res = await admin('POST', '/api/admin/projects', { body: { title: 'No link', slug: 'no-link-test', is_published: true } })
-    assert.equal(res.status, 422)
+    assert.equal(res.status, 201)
+    await admin('DELETE', `/api/admin/projects/${res.body.id}`)
   })
 
   test('at most 3 published services', async () => {

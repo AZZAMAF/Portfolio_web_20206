@@ -194,7 +194,7 @@ export async function seed({ log = console.log } = {}) {
       log(`${realCertificates.length} certificates seeded`)
     }
 
-    // ── categories + projects (drafts until they have a link) ──
+    // ── categories + projects ──
     if (await isEmpty(db, 'categories')) {
       const categoryIds = new Map()
       for (const [i, name] of projectCategories.slice(1).entries()) {
@@ -211,13 +211,13 @@ export async function seed({ log = console.log } = {}) {
           const { rows } = await db.query(
             `INSERT INTO projects (title, slug, summary, live_url, is_published, sort_order)
              VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-            [p.title, slugify(p.title), p.text, link, Boolean(link), i + 1],
+            [p.title, slugify(p.title), p.text, link, true, i + 1],
           )
           if (categoryIds.has(p.category)) {
             await db.query('INSERT INTO project_categories (project_id, category_id) VALUES ($1, $2)', [rows[0].id, categoryIds.get(p.category)])
           }
         }
-        log(`${projects.length} projects seeded (drafts until a link is added)`)
+        log(`${projects.length} projects seeded`)
       }
       log(`${categoryIds.size} categories seeded`)
     }
