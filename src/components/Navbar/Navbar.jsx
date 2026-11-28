@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { navItems, site } from '../../data/content.js'
 import logo from '../../assets/azzam ge.svg'
-import styles from './Navbar.module.css'
 
 // Map each section ID to its corresponding navigation item href.
 // 'certificates' has no nav item of its own, so it highlights 'About'.
@@ -14,6 +13,14 @@ const SECTION_NAV_MAP = {
   project: '#project',
   contact: '#contact',
 }
+
+const NAV_LINK =
+  'inline-flex items-center justify-center whitespace-nowrap rounded-pill px-[18px] py-2 font-body text-[15px] no-underline transition-colors duration-200 focus-visible:outline-white focus-visible:outline-offset-2 max-xl:px-[13px] max-xl:py-[7px] max-xl:text-[14px]'
+const NAV_LINK_ACTIVE = 'bg-white font-semibold text-primary'
+const NAV_LINK_IDLE = 'font-medium text-white hover:bg-white/15'
+const MOBILE_LINK =
+  'block rounded-pill px-4 py-3 font-body text-[16px] transition-colors duration-200 focus-visible:outline-primary focus-visible:outline-offset-2'
+const BAR = 'block h-0.5 w-full rounded-[2px] bg-white transition-[transform,opacity] duration-200 motion-reduce:transition-none'
 
 const SECTION_IDS = ['home', 'about', 'service', 'certificates', 'experience', 'project', 'contact']
 
@@ -103,18 +110,18 @@ function Navbar() {
   const rightItems = navItems.slice(3)
 
   return (
-    <header className={styles.header}>
-      <div className={styles.pillWrap}>
-        <nav className={styles.pill} aria-label="Main">
+    <header className="pointer-events-none sticky top-4 z-100 flex w-full justify-center max-md:top-2.5">
+      <div className="pointer-events-auto relative w-[85%] max-w-content max-xl:w-[92%] max-md:w-[calc(100%-32px)]">
+        <nav className="pointer-events-auto flex h-14 w-full items-center justify-between rounded-pill bg-primary px-2 shadow-[0_8px_28px_rgba(122,34,48,0.28)]" aria-label="Main">
           {/* Left items: Home, About, Service */}
-          <ul className={styles.navList}>
+          <ul className="m-0 flex flex-1 list-none items-center gap-1 p-0 max-md:hidden">
             {leftItems.map((item) => {
               const isActive = activeHref === item.href
               return (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className={`${styles.navLink} ${isActive ? styles.active : ''}`}
+                    className={`${NAV_LINK} ${isActive ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(item.href)}
                   >
@@ -128,27 +135,27 @@ function Navbar() {
           {/* Center brand: Azzam [AAF Logo Badge] Firdaus */}
           <a
             href="#home"
-            className={styles.brand}
+            className="flex shrink-0 items-center gap-2 rounded-pill px-2.5 py-1 text-white no-underline transition-opacity duration-200 hover:opacity-90 focus-visible:outline-white focus-visible:outline-offset-2 max-xl:gap-1.5 max-xl:px-2 max-md:flex-1 max-md:justify-center"
             aria-label={`${site.shortName} ${site.lastName}`}
             onClick={() => handleNavClick('#home')}
           >
-            <span className={styles.brandText}>{site.shortName}</span>
+            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{site.shortName}</span>
 
             {/* AAF mark from Figma ("azzam ge", node 60:1206) */}
-            <img src={logo} alt="" aria-hidden="true" className={styles.logoBadge} width="50" height="50" />
+            <img src={logo} alt="" aria-hidden="true" className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-white max-xl:size-[30px]" width="50" height="50" />
 
-            <span className={styles.brandText}>{site.lastName}</span>
+            <span className="font-body text-[16px] font-medium tracking-[0.01em] text-white max-xl:text-[15px]">{site.lastName}</span>
           </a>
 
           {/* Right items: Project, Experience, Contact */}
-          <ul className={`${styles.navList} ${styles.navListRight}`}>
+          <ul className="m-0 flex flex-1 list-none items-center gap-1 p-0 max-md:hidden justify-end">
             {rightItems.map((item) => {
               const isActive = activeHref === item.href
               return (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className={`${styles.navLink} ${isActive ? styles.active : ''}`}
+                    className={`${NAV_LINK} ${isActive ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(item.href)}
                   >
@@ -162,31 +169,31 @@ function Navbar() {
           {/* Mobile only: hamburger toggle for the dropdown below */}
           <button
             type="button"
-            className={styles.menuToggle}
+            className="group hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors duration-200 hover:bg-white/15 focus-visible:outline-white focus-visible:outline-offset-2 max-md:inline-flex"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-menu"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <span className={styles.menuIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
+            <span className="flex h-3.5 w-5 flex-col justify-between" aria-hidden="true">
+              <span className={`${BAR} group-aria-expanded:translate-y-1.5 group-aria-expanded:rotate-45`} />
+              <span className={`${BAR} group-aria-expanded:opacity-0`} />
+              <span className={`${BAR} group-aria-expanded:-translate-y-1.5 group-aria-expanded:-rotate-45`} />
             </span>
           </button>
         </nav>
 
         {/* Mobile only: full-width dropdown. Always in the DOM (hidden while
             closed) so aria-controls always resolves to a real element. */}
-        <div id="mobile-nav-menu" className={styles.mobileMenu} hidden={!menuOpen}>
-          <ul className={styles.mobileList}>
+        <div id="mobile-nav-menu" className="pointer-events-auto absolute top-[calc(100%+8px)] right-0 left-0 max-h-[calc(100vh-140px)] animate-menu-in overflow-y-auto rounded-card border border-primary/12 bg-bg p-2 shadow-[0_14px_34px_rgba(122,34,48,0.2)] motion-reduce:animate-none md:hidden" hidden={!menuOpen}>
+          <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {navItems.map((item) => {
               const isActive = activeHref === item.href
               return (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className={`${styles.mobileLink} ${isActive ? styles.mobileLinkActive : ''}`}
+                    className={`${MOBILE_LINK} ${isActive ? 'bg-primary font-semibold text-white' : 'font-medium text-primary hover:bg-primary/8'}`}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => handleNavClick(item.href)}
                   >

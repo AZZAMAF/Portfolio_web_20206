@@ -1,0 +1,158 @@
+/* ============================================================
+   STYLES ENTRY (Tailwind v4)
+   Design tokens live in the @theme block below, so every token is
+   also a utility: bg-primary, text-ink, font-display, rounded-card,
+   max-w-content, max-xs:*, animate-fade-in, ...
+   Never hardcode a brand value in a component; add a token here.
+   ============================================================ */
+
+@import "tailwindcss";
+
+@theme {
+  /* ── Brand colours ── */
+  --color-primary: #7a2230;
+  --color-primary-dark: #5d1923; /* hover state of filled buttons */
+  --color-surface: #fbf3e2;
+  --color-accent: #fdb600;
+  --color-ink: #2d3a5c;
+  --color-bg: #ffffff;
+  --color-text: #1f1f1f;
+  --color-heading: #000000; /* pure black display headings */
+  --color-cream: #fcf6e5; /* featured service number, text on maroon */
+  --color-cream-card: #fff5d9; /* light portfolio cards */
+  --color-peach: #ffead5; /* CTA mail chip */
+  --color-border-soft: #ffd1ac; /* outline service cards */
+  --color-muted: #9e9d9d; /* dates and meta */
+  --color-slate: #344054; /* Figma "Gray / 700", CTA heading */
+  --color-dot: #1d0a0c; /* dotted rule on portfolio tickets */
+  --color-error: #c0392b;
+
+  /* ── Typography ── */
+  --font-display: "Playfair Display", serif;
+  --font-body: "Urbanist", sans-serif;
+  --font-sans: "Inter", sans-serif; /* card copy, filter chips */
+  --font-label: "Jost", sans-serif; /* kickers and dates */
+
+  /* ── Radii ── */
+  --radius-pill: 999px;
+  --radius-card: 20px;
+
+  /* ── Layout ── */
+  --container-content: 1200px;
+  --container-wide: 1275px;
+  --breakpoint-xs: 30rem; /* 480px, use as max-xs: for < 480px */
+  --breakpoint-ft: 37.5rem; /* 600px, footer stack point */
+
+  /* ── Motion ── */
+  --animate-fade-in: fade-in 400ms ease-out forwards;
+  --animate-fade: fade-in 350ms ease-out;
+  --animate-circle-in: circle-in 600ms ease-out forwards;
+  --animate-menu-in: menu-in 180ms ease-out;
+  --animate-grid-in: grid-in 300ms ease-out;
+  --animate-marquee: marquee 25s linear infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes circle-in {
+    /* Animates `scale`, not `transform`, so it composes with the
+       translate-* utilities that position the circle. */
+    from { opacity: 0; scale: 0.95; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes grid-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    line-height: 1.2;
+  }
+
+  /* Preflight makes form controls inherit line-height 1.6 from body; the
+     design was built on the browser default. */
+  button,
+  input {
+    line-height: normal;
+    cursor: pointer;
+  }
+
+  input {
+    cursor: text;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* Sticky navbar must not cover section headings */
+  section[id] {
+    scroll-margin-top: 80px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Ticket notches on portfolio cards: radial "bites" in the page colour.
+   Gradients this long are unreadable as arbitrary utilities. */
+@utility ticket-corners {
+  background:
+    radial-gradient(circle var(--notch-corner) at 0 0, var(--color-bg) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-corner) at 100% 0, var(--color-bg) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-corner) at 0 100%, var(--color-bg) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-corner) at 100% 100%, var(--color-bg) 97%, transparent 100%);
+}
+
+@utility ticket-sides {
+  background:
+    radial-gradient(circle var(--notch-side) at 0 50%, var(--color-bg) 97%, transparent 100%),
+    radial-gradient(circle var(--notch-side) at 100% 50%, var(--color-bg) 97%, transparent 100%);
+}
+
+/* Gradient text used by the hero name */
+@utility text-gradient {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

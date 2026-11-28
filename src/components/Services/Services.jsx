@@ -1,24 +1,35 @@
 import { services, servicesSection } from '../../data/content.js'
-import styles from './Services.module.css'
+
+// The middle card is featured (maroon) by default. Hovering any card gives
+// it the featured style and returns the middle card to the outline style.
+const CARD =
+  'group/card relative min-h-[354px] overflow-hidden border-2 px-[29px] pt-[84px] pb-8 transition-colors duration-250 hover:border-[#d9d9d9] hover:bg-primary hover:text-white max-lg:min-h-0 max-lg:px-6 max-lg:pt-[72px] max-lg:pb-7 max-xs:px-5 max-xs:pt-[60px] max-xs:pb-6'
+const CARD_OUTLINE = 'border-border-soft bg-bg text-heading'
+const CARD_FEATURED =
+  'border-[#d9d9d9] bg-primary text-white group-hover/grid:not-hover:border-border-soft group-hover/grid:not-hover:bg-bg group-hover/grid:not-hover:text-heading'
+const NUMBER =
+  'absolute -top-[5px] right-[30px] font-display text-[120px] leading-[1.1] font-bold tracking-[-0.015em] transition-colors duration-250 group-hover/card:text-cream max-lg:text-[96px] max-xs:right-5 max-xs:text-[80px]'
+const NUMBER_OUTLINE = 'text-primary'
+const NUMBER_FEATURED = 'text-cream group-hover/grid:group-[:not(:hover)]/card:text-primary'
 
 function Services() {
   return (
-    <section id="service" className={styles.services} aria-label="Services">
-      <ul className={styles.grid}>
+    <section id="service" className="w-full px-8 pt-10 pb-24 max-lg:px-6 max-lg:pt-6 max-lg:pb-16 max-xs:px-4" aria-label="Services">
+      <ul className="group/grid mx-auto grid max-w-[1240px] grid-cols-[repeat(3,minmax(0,384px))] justify-center gap-[42px] max-lg:grid-cols-[minmax(0,520px)] max-lg:gap-6">
         {services.map((service, index) => (
           <li
             key={service.number}
-            className={`${styles.card} ${index === 1 ? styles.featured : ''}`}
+            className={`${CARD} ${index === 1 ? CARD_FEATURED : CARD_OUTLINE}`}
           >
-            <span className={styles.number} aria-hidden="true">
+            <span className={`${NUMBER} ${index === 1 ? NUMBER_FEATURED : NUMBER_OUTLINE}`} aria-hidden="true">
               {service.number}
             </span>
-            <h3 className={styles.title}>{service.title}</h3>
-            <p className={styles.text}>
+            <h3 className="m-0 font-display text-[36px] leading-[1.5] font-extrabold tracking-[0.01em] max-xs:text-[30px]">{service.title}</h3>
+            <p className="mt-2.5 font-sans text-[20px] leading-[1.5] font-light tracking-[0.01em] max-xs:text-[17px]">
               {service.text}{' '}
-              <a href={servicesSection.seeMoreHref} className={styles.more}>
+              <a href={servicesSection.seeMoreHref} className="font-normal whitespace-nowrap underline underline-offset-3">
                 {servicesSection.seeMoreLabel}
-                <span className="visually-hidden"> about {service.title}</span>
+                <span className="sr-only"> about {service.title}</span>
               </a>
             </p>
           </li>

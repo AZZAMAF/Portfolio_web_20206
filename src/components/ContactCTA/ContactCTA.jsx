@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { contact, contactSection } from '../../data/content.js'
 import Icon from '../ui/Icon/index.js'
 import silverStars from '../../assets/image 303.png'
-import styles from './ContactCTA.module.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,28 +50,28 @@ function ContactCTA() {
   }
 
   return (
-    <section id="contact" className={styles.cta} aria-labelledby="contact-title">
+    <section id="contact" className="relative w-full py-[98px] max-lg:py-[72px]" aria-labelledby="contact-title">
       <img
         src={silverStars}
         alt=""
         aria-hidden="true"
-        className={styles.stars}
+        className="pointer-events-none absolute top-[84px] right-[5%] h-auto w-[233px] max-lg:top-6 max-lg:w-[120px] max-md:hidden"
         width="233"
         height="234"
         loading="lazy"
       />
 
-      <div className={styles.container}>
-        <h2 id="contact-title" className={styles.title}>
+      <div className="mx-auto flex max-w-[880px] flex-col items-center px-8 max-lg:px-6 max-xs:px-4">
+        <h2 id="contact-title" className="m-0 mb-8 max-w-[799px] text-center font-body text-[64px] leading-[1.2] font-bold tracking-[-0.015em] text-slate max-lg:text-[44px] max-xs:text-[32px]">
           {contactSection.titleLead}{' '}
-          <span className={styles.accent}>{contactSection.titleAccent}</span>
+          <span className="text-primary">{contactSection.titleAccent}</span>
         </h2>
 
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <span className={styles.mailIcon} aria-hidden="true">
+        <form className="flex h-[86px] w-full max-w-[832px] items-center gap-4 rounded-[50px] border border-primary bg-white/70 p-3.5 backdrop-blur-[7.5px] focus-within:shadow-[0_0_0_3px_rgba(118,34,42,0.15)] max-xs:h-16 max-xs:gap-2 max-xs:p-2" onSubmit={handleSubmit} noValidate>
+          <span className="inline-flex h-[58px] w-16 shrink-0 items-center justify-center rounded-[50px] bg-peach text-primary max-xs:h-[46px] max-xs:w-11" aria-hidden="true">
             <Icon name="mail" size={28} />
           </span>
-          <label htmlFor="cta-email" className="visually-hidden">
+          <label htmlFor="cta-email" className="sr-only">
             {contactSection.inputLabel}
           </label>
           <input
@@ -80,7 +79,7 @@ function ContactCTA() {
             type="email"
             name="email"
             autoComplete="email"
-            className={styles.input}
+            className="h-full min-w-0 flex-1 border-0 bg-transparent font-body text-[20px] font-medium text-black placeholder:text-black placeholder:opacity-85 focus:outline-none max-xs:text-[16px]"
             placeholder={contactSection.inputPlaceholder}
             value={email}
             onChange={(event) => {
@@ -91,7 +90,7 @@ function ContactCTA() {
             aria-describedby="cta-status"
             required
           />
-          <button type="submit" className={styles.submit} disabled={status === 'sending'}>
+          <button type="submit" className="h-[58px] shrink-0 cursor-pointer rounded-[60px] border-0 bg-primary px-10 font-body text-[20px] font-semibold text-white transition-[background-color,transform] duration-200 enabled:hover:-translate-y-px enabled:hover:bg-primary-dark disabled:cursor-progress disabled:opacity-70 max-xs:h-[46px] max-xs:px-5 max-xs:text-[16px]" disabled={status === 'sending'}>
             {status === 'sending' ? contactSection.sendingLabel : contactSection.submitLabel}
           </button>
         </form>
@@ -99,15 +98,15 @@ function ContactCTA() {
         <p
           id="cta-status"
           role="status"
-          className={`${styles.status} ${status === 'error' ? styles.statusError : ''}`}
+          className={`mt-2 min-h-[1.6em] font-body text-[16px] font-medium ${status === 'error' ? 'text-error' : 'text-primary'}`}
         >
           {message}
         </p>
 
-        <ul className={styles.highlights}>
+        <ul className="flex w-full max-w-[770px] flex-wrap justify-between gap-4 max-md:flex-col max-md:items-center">
           {contactSection.highlights.map((item) => (
-            <li key={item.text} className={styles.highlight}>
-              <Icon name={item.icon} size={22} className={styles.highlightIcon} />
+            <li key={item.text} className="flex items-center gap-1.5 font-body text-[16px] font-medium text-black">
+              <Icon name={item.icon} size={22} className="text-black" />
               {item.text}
             </li>
           ))}
