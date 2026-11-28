@@ -1,28 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useContent } from '../../lib/content.jsx'
+import Icon from '../ui/Icon/index.js'
 import silverStars from '../../assets/image 303.png'
 
-// Ticket-shaped card. The notches are page-coloured radial "bites" painted
-// by the ticket-corners / ticket-sides utilities (styles/index.css).
-const CARD =
-  "relative flex min-h-0 flex-col px-(--card-pad-x) pt-8 pb-[30px] transition-transform duration-250 [--card-pad-x:22px] [--notch-corner:18px] [--notch-side:14px] after:ticket-corners after:pointer-events-none after:absolute after:inset-0 after:content-[''] hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 xs:pt-10 xs:pb-9 xs:[--card-pad-x:28px] xs:[--notch-corner:26px] xs:[--notch-side:18px] lg:min-h-[724px] lg:pt-[63px] lg:pb-12 lg:[--card-pad-x:43px]"
-const PLACEHOLDER =
-  'flex size-full items-center justify-center p-6 text-center font-display text-[40px] font-bold'
-
-// Maroon/cream alternation: plain stripes in one column, a checkerboard
-// (maroon, cream / cream, maroon) in the two-column grid.
-const isDarkOneCol = (index) => index % 2 === 0
-const isDarkTwoCol = (index) => index % 4 === 0 || index % 4 === 3
-const cardTone = (index) =>
-  `${isDarkOneCol(index) ? 'bg-primary text-white' : 'bg-cream-card text-primary'} ${
-    isDarkTwoCol(index) ? 'md:bg-primary md:text-white' : 'md:bg-cream-card md:text-primary'
-  }`
-const placeholderTone = (index) =>
-  `${isDarkOneCol(index) ? 'bg-white/10 text-cream' : 'bg-[rgba(118,34,42,0.08)] text-primary'} ${
-    isDarkTwoCol(index)
-      ? 'md:bg-white/10 md:text-cream'
-      : 'md:bg-[rgba(118,34,42,0.08)] md:text-primary'
-  }`
+// Picture cards from Figma "Desktop - 9": the project mockup fills a rounded
+// card and a maroon arrow sits in a notch at the bottom-right corner (the
+// notch is the page-coloured ring around the arrow). 4 columns on desktop.
+const CARD_IMAGE = 'block aspect-[305/317] overflow-hidden rounded-[28px] shadow-[0_3px_20px_rgba(0,0,0,0.05)] max-xs:rounded-[18px]'
+const ARROW =
+  'absolute right-0 bottom-0 flex size-[84px] items-center justify-center rounded-full bg-primary text-white ring-[10px] ring-bg transition-colors duration-200 group-hover:bg-primary-dark max-lg:size-[68px] max-lg:ring-8 max-xs:size-[48px] max-xs:ring-[6px] max-xs:[&_svg]:size-5'
 
 const ALL = 'all'
 const projectLink = (project) => project.liveUrl || project.repoUrl || project.figmaUrl
@@ -32,7 +18,6 @@ function Portfolio() {
   const intro = sections.portfolio_intro
   const [category, setCategory] = useState(ALL) // ALL or a category id
 
-  const categoryNames = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories])
   // US-16: a project with several categories shows under each of them.
   const visible = useMemo(
     () => (category === ALL ? projects : projects.filter((p) => p.categoryIds.includes(category))),
@@ -79,52 +64,55 @@ function Portfolio() {
         {visible.length === 0 ? (
           <p className="text-center font-sans text-[20px] text-primary">{intro.empty_text}</p>
         ) : (
-          <ul className="grid animate-grid-in grid-cols-1 motion-reduce:animate-none md:grid-cols-2 md:gap-x-[27px]" key={category}>
-            {visible.map((project, index) => (
-              <li key={project.id} className={`${CARD} ${cardTone(index)}`}>
-                <div className="aspect-[533/337] overflow-hidden rounded-3xl">
-                  {project.mockup ? (
-                    <img
-                      src={project.mockup.url}
-                      alt={project.mockup.alt}
-                      className="size-full object-cover"
-                      width="533"
-                      height="337"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className={`${PLACEHOLDER} ${placeholderTone(index)}`} aria-hidden="true">
-                      {project.title}
-                    </div>
-                  )}
-                </div>
-
-                <span className="ticket-sides relative mx-[calc(var(--card-pad-x)*-1)] mt-12 block h-[calc(var(--notch-side)*2)] before:absolute before:top-1/2 before:right-9 before:left-9 before:-translate-y-1/2 before:border-t-4 before:border-dotted before:border-dot before:opacity-85 before:content-[''] max-lg:mt-8 max-xs:before:right-5 max-xs:before:left-5" aria-hidden="true" />
-
-                <div className="pt-10 max-lg:pt-6">
-                  <p className="font-label text-[15px] font-medium tracking-[0.08em] uppercase opacity-75">{project.categoryIds.map((id) => categoryNames.get(id)).filter(Boolean).join(' · ')}</p>
-                  <h3 className="m-0 font-sans text-title font-extrabold tracking-[0.01em]">{project.title}</h3>
-                  <p className="mt-1.5 font-sans text-copy font-medium">
-                    {project.summary}{' '}
-                    {projectLink(project) ? (
-                      <a
-                        href={projectLink(project)}
-                        className="whitespace-nowrap underline underline-offset-3"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {intro.see_more_label}
-                        <span className="sr-only"> about {project.title}</span>
-                      </a>
-                    ) : null}
-                  </p>
-                </div>
+          <ul className="grid animate-grid-in grid-cols-4 gap-x-[17px] gap-y-[38px] motion-reduce:animate-none max-lg:grid-cols-2 max-lg:gap-6 max-xs:gap-3" key={category}>
+            {visible.map((project) => (
+              <li key={project.id}>
+                <ProjectCard project={project} />
               </li>
             ))}
           </ul>
         )}
       </div>
     </section>
+  )
+}
+
+function ProjectCard({ project }) {
+  const link = projectLink(project)
+  const picture = (
+    <span className={CARD_IMAGE}>
+      {project.mockup ? (
+        <img
+          src={project.mockup.url}
+          alt={link ? '' : project.mockup.alt}
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+          width="305"
+          height="317"
+          loading="lazy"
+        />
+      ) : (
+        <span className="flex size-full items-center justify-center bg-accent p-6 pb-20 text-center font-display text-[26px] leading-tight font-bold text-primary" aria-hidden={link ? true : undefined}>
+          {project.title}
+        </span>
+      )}
+    </span>
+  )
+
+  if (!link) return <div className="relative">{picture}</div>
+
+  return (
+    <a
+      href={link}
+      target="_blank"
+      rel="noreferrer"
+      className="group relative block transition-transform duration-250 hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:hover:translate-y-0"
+      aria-label={`${project.title}${project.summary ? `: ${project.summary}` : ''}`}
+    >
+      {picture}
+      <span className={ARROW} aria-hidden="true">
+        <Icon name="arrowUpRight" size={30} />
+      </span>
+    </a>
   )
 }
 
