@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { navItems, site } from '../../data/content.js'
+import logo from '../../assets/azzam ge.svg'
 import styles from './Navbar.module.css'
 
 // Map each section ID to its corresponding navigation item href.
@@ -133,10 +134,8 @@ function Navbar() {
           >
             <span className={styles.brandText}>{site.shortName}</span>
 
-            {/* TODO: logo-aaf.svg is missing from src/assets/. Rendering temporary white circle with 'AAF' in maroon text. */}
-            <span className={styles.logoBadge} aria-hidden="true">
-              {site.logoText}
-            </span>
+            {/* AAF mark from Figma ("azzam ge", node 60:1206) */}
+            <img src={logo} alt="" aria-hidden="true" className={styles.logoBadge} width="50" height="50" />
 
             <span className={styles.brandText}>{site.lastName}</span>
           </a>

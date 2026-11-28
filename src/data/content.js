@@ -8,6 +8,10 @@
    empty until Azzam supplies the real content.
    ============================================================ */
 
+import teachingPhoto from "../assets/Rectangle 14.png";
+import mentoringPhoto from "../assets/Rectangle 15.png";
+import workshopPhoto from "../assets/Rectangle 16.png";
+
 export const site = {
   name: "Abdullah Azzam Firdaus",
   shortName: "Azzam",
@@ -84,7 +88,7 @@ export const experience = [
     place: "SMP IT Darajatul Ashfad",
     date: "2022 - 2023",
     text: "Guided students through the core principles of design, key elements of visual communication, and practical techniques for designing effectively and accurately.",
-    image: "",
+    image: teachingPhoto,
   },
   {
     title: "Social Media Manager and Designer",
@@ -98,14 +102,14 @@ export const experience = [
     place: "TODO",
     date: "TODO",
     text: "Mentored students in building basic application interfaces, introducing component-based thinking, user interaction flow, and simple front-end logic through hands-on projects.",
-    image: "",
+    image: mentoringPhoto,
   },
   {
     title: "Workshop: UI/UX and Front-End",
     place: "TODO",
     date: "TODO",
     text: "Conducted a one-week workshop on UI/UX and front-end implementation, covering layout structure, responsive design, and the Figma-to-interface workflow.",
-    image: "",
+    image: workshopPhoto,
   },
   {
     title: "TODO: pesantren program title",
@@ -116,10 +120,43 @@ export const experience = [
   },
 ];
 
+export const servicesSection = {
+  seeMoreLabel: "See more",
+  seeMoreHref: "#experience",
+};
+
+export const experienceSection = {
+  label: "Career Path",
+  title: "Experience",
+  prevLabel: "Previous experience",
+  nextLabel: "Next experience",
+};
+
+// Each project: `image` is an imported asset or "" (a styled placeholder is
+// shown until a real mockup is supplied). `link` opens in a new tab.
 export const projects = [
-  { title: "Peti Ngemil", category: "Web Design", image: "", link: "" },
-  { title: "E-Commerce", category: "Website", image: "", link: "" },
+  {
+    title: "Peti Ngemil",
+    category: "Web Design",
+    text: "Brand interface for the Petingemil snack shop, designed in Figma with a reusable component library and consistent visual identity.",
+    image: "",
+    link: "",
+  },
+  {
+    title: "E-Commerce",
+    category: "Website",
+    text: "Visual assets and a responsive front-end for an online store, built from Figma designs into clean, mobile-first pages.",
+    image: "",
+    link: "",
+  },
 ];
+
+export const portfolioSection = {
+  titleLead: "Let's have a look at",
+  titleAccent: "my portfolio",
+  emptyText: "No projects in this category yet. Check back soon.",
+  seeMoreLabel: "See more",
+};
 
 export const projectCategories = [
   "All",
@@ -129,11 +166,45 @@ export const projectCategories = [
   "Website",
 ];
 
+export const contactSection = {
+  titleLead: "Have an Awesome Project Idea?",
+  titleAccent: "Let's Discuss",
+  inputLabel: "Email address",
+  inputPlaceholder: "Enter Email Address",
+  submitLabel: "Send",
+  sendingLabel: "Sending...",
+  successText: "Thanks! I'll get back to you soon.",
+  errorInvalid: "Please enter a valid email address.",
+  errorFailed: "Something went wrong. Please email me directly.",
+  // Paste a Formspree endpoint (https://formspree.io/f/xxxx) here to receive
+  // submissions. While empty, Send opens the visitor's email app instead.
+  formEndpoint: "",
+  highlights: [
+    { icon: "star", text: "Figma to React workflow" },
+    { icon: "award", text: "Teaching and mentoring" },
+    { icon: "shield", text: "Responsive, mobile-first" },
+  ],
+};
+
+export const footer = {
+  title: "Let's Connect",
+  hireLabel: "Hire me",
+  navTitle: "Navigation",
+  contactTitle: "Contact",
+  socialLabel: "Social links",
+  socials: [
+    { name: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/in/abdullah-azzam-firdaus-326447250/" },
+    { name: "GitHub", icon: "github", href: "https://github.com/AZZAMAF" },
+    { name: "WhatsApp", icon: "whatsapp", href: "https://wa.me/6281319329015" },
+    { name: "Email", icon: "mail", href: "mailto:aafazzam@gmail.com" },
+  ],
+};
+
 export const contact = {
   email: "aafazzam@gmail.com",
   phone: "+6281319329015",
   linkedin: "https://www.linkedin.com/in/abdullah-azzam-firdaus-326447250/",
   ctaTitle: "Looking for a Web Developer or Designer? Let's Discuss.",
-  footerBio: "TODO: short bio for footer",
+  footerBio: "Web developer and visual designer from Serang, Indonesia. I turn Figma designs into clean, responsive React interfaces that are easy to use and easy to maintain.",
   copyright: "© 2026 Abdullah Azzam Firdaus. All rights reserved.",
 };
