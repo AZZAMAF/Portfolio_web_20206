@@ -48,7 +48,7 @@ function Hero() {
 
   return (
     <section id="home" className="relative w-full scroll-mt-20 pt-[56px] max-lg:pt-6 max-md:pt-0" aria-label="Hero" style={{ '--hero-s': scale }}>
-      <div className="relative -left-4 mx-auto h-[900px] w-[900px] max-w-full origin-top lg:mb-[calc((var(--hero-s)-1)*900px)] lg:scale-(--hero-s) max-lg:left-0 max-lg:flex max-lg:h-auto max-lg:w-full max-lg:max-w-[640px] max-lg:flex-col max-lg:items-center max-lg:px-6 max-lg:pt-6 max-md:block max-md:h-[120vw] max-md:max-w-none max-md:p-0">
+      <div className="relative -left-4 mx-auto h-[900px] w-[900px] max-w-full origin-top lg:mb-[calc((var(--hero-s)-1)*900px-var(--hero-s)*43px+10px)] lg:scale-(--hero-s) max-lg:left-0 max-lg:flex max-lg:h-auto max-lg:w-full max-lg:max-w-[640px] max-lg:flex-col max-lg:items-center max-lg:px-6 max-lg:pt-6 max-md:block max-md:h-[120vw] max-md:max-w-none max-md:p-0">
         {/* ── Layers 1 + 2: gradient circle, portrait and its soft shadow ── */}
         <div className="pointer-events-none absolute inset-0 max-lg:relative max-lg:inset-auto max-lg:order-4 max-lg:mt-4 max-lg:flex max-lg:w-full max-lg:justify-center max-md:absolute max-md:inset-0 max-md:m-0 max-md:block">
           <img
