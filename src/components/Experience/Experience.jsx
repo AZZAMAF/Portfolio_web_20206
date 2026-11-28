@@ -25,6 +25,9 @@ function Experience() {
   }))
 
   const [active, setActive] = useState(0)
+  // The slide that is leaving and the direction (1 = forward: the new slide
+  // enters from the right, the old one leaves to the left).
+  const [leaving, setLeaving] = useState(null) // { index, dir } | null
   const touchStartX = useRef(null)
   const total = entries.length
 
@@ -35,13 +38,26 @@ function Experience() {
   const [focused, setFocused] = useState(false)
   const playing = total > 1 && !stopped && !hovered && !focused
 
-  const go = (index) => setActive((index + total) % total)
+  const go = (index, dir = index >= active ? 1 : -1) => {
+    const next = (index + total) % total
+    if (next === active) return
+    if (!prefersReducedMotion()) setLeaving({ index: active, dir })
+    setActive(next)
+  }
+
+  useEffect(() => {
+    if (!leaving) return undefined
+    const timer = window.setTimeout(() => setLeaving(null), 700)
+    return () => window.clearTimeout(timer)
+  }, [leaving])
 
   // Restarts on every slide change, so a manual click gets a full interval.
   useEffect(() => {
     if (!playing) return undefined
-    const timer = window.setTimeout(() => setActive((current) => (current + 1) % total), AUTOPLAY_MS)
+    const timer = window.setTimeout(() => go(active + 1, 1), AUTOPLAY_MS)
     return () => window.clearTimeout(timer)
+    // go only reads active/total, which are dependencies here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, active, total])
 
   useEffect(() => {
@@ -54,6 +70,7 @@ function Experience() {
     const onSelect = (event) => {
       const index = ids.indexOf(event.detail)
       if (index >= 0) setActive(index)
+      setLeaving(null)
     }
     window.addEventListener(SELECT_EVENT, onSelect)
     return () => window.removeEventListener(SELECT_EVENT, onSelect)
@@ -61,12 +78,14 @@ function Experience() {
 
   if (total === 0 || !intro) return null
 
-  const item = entries[active]
-  const meta = [item.place, item.date].filter(Boolean).join(' · ')
+  const item = entries[active] ?? entries[0]
+  const out = leaving ? entries[leaving.index] : null
+  const inClass = leaving ? (leaving.dir > 0 ? 'animate-slide-in-right' : 'animate-slide-in-left') : ''
+  const outClass = leaving ? (leaving.dir > 0 ? 'animate-slide-out-left' : 'animate-slide-out-right') : ''
 
   const onKeyDown = (event) => {
-    if (event.key === 'ArrowRight') go(active + 1)
-    if (event.key === 'ArrowLeft') go(active - 1)
+    if (event.key === 'ArrowRight') go(active + 1, 1)
+    if (event.key === 'ArrowLeft') go(active - 1, -1)
   }
 
   const onTouchStart = (event) => {
@@ -76,7 +95,7 @@ function Experience() {
   const onTouchEnd = (event) => {
     if (touchStartX.current === null) return
     const delta = event.changedTouches[0].clientX - touchStartX.current
-    if (Math.abs(delta) > 40) go(active + (delta < 0 ? 1 : -1))
+    if (Math.abs(delta) > 40) go(active + (delta < 0 ? 1 : -1), delta < 0 ? 1 : -1)
     touchStartX.current = null
   }
 
@@ -108,28 +127,16 @@ function Experience() {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
           }}
         >
-          <div className="aspect-[607/366] overflow-hidden rounded-[11.5px] bg-surface">
-            {item.image ? (
-              <img
-                key={item.id}
-                src={item.image.url}
-                alt={item.image.alt}
-                className="size-full animate-fade object-cover"
-                width="607"
-                height="366"
-                loading="lazy"
-              />
-            ) : (
-              <div className="flex size-full items-center justify-center p-6 text-center font-display text-[28px] font-bold text-primary" aria-hidden="true">
-                {item.place || item.title}
-              </div>
-            )}
+          <div className="relative aspect-[607/366] overflow-hidden rounded-[11.5px] bg-surface">
+            {out ? <SlideImage key={`out-${out.id}`} entry={out} className={`absolute inset-0 ${outClass}`} hidden /> : null}
+            <SlideImage key={`in-${item.id}`} entry={item} className={`relative ${inClass}`} />
           </div>
 
           <div className="flex flex-col" aria-live={playing ? 'off' : 'polite'}>
-            <h3 className="m-0 font-display text-title font-bold tracking-[-0.01em] text-heading">{item.title}</h3>
-            {meta ? <p className="font-label text-[17px] font-medium tracking-[0.01em] text-muted uppercase">{meta}</p> : null}
-            <p className="mt-5 min-h-[7.5em] max-w-[60ch] font-sans text-copy font-medium text-primary max-lg:mt-4 max-lg:min-h-0">{item.text}</p>
+            <div className="relative overflow-hidden">
+              {out ? <SlideText key={`out-${out.id}`} entry={out} className={`absolute inset-x-0 top-0 ${outClass}`} hidden /> : null}
+              <SlideText key={`in-${item.id}`} entry={item} className={`relative ${inClass}`} />
+            </div>
 
             {total > 1 ? (
               <div className="mt-8 flex items-center justify-between">
@@ -141,7 +148,7 @@ function Experience() {
                       className={`h-[7px] cursor-pointer rounded-[7px] border-0 p-0 transition-[width,background-color] duration-250 ${index === active ? 'w-[58px] bg-primary' : 'w-[26px] bg-[#888]/20'}`}
                       aria-label={`${entry.title} (${index + 1} of ${total})`}
                       aria-current={index === active ? 'true' : undefined}
-                      onClick={() => go(index)}
+                      onClick={() => go(index, index > active ? 1 : -1)}
                     />
                   ))}
                 </div>
@@ -159,7 +166,7 @@ function Experience() {
                     type="button"
                     className="size-10 cursor-pointer rounded-full border-2 border-primary bg-transparent text-[24px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
                     aria-label={intro.prev_label}
-                    onClick={() => go(active - 1)}
+                    onClick={() => go(active - 1, -1)}
                   >
                     ‹
                   </button>
@@ -167,7 +174,7 @@ function Experience() {
                     type="button"
                     className="size-10 cursor-pointer rounded-full border-2 border-primary bg-transparent text-[24px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white"
                     aria-label={intro.next_label}
-                    onClick={() => go(active + 1)}
+                    onClick={() => go(active + 1, 1)}
                   >
                     ›
                   </button>
@@ -178,6 +185,31 @@ function Experience() {
         </div>
       </div>
     </section>
+  )
+}
+
+function SlideImage({ entry, className, hidden }) {
+  return (
+    <div className={`size-full motion-reduce:animate-none ${className}`} aria-hidden={hidden || undefined}>
+      {entry.image ? (
+        <img src={entry.image.url} alt={hidden ? '' : entry.image.alt} className="size-full object-cover" width="607" height="366" loading="lazy" />
+      ) : (
+        <div className="flex size-full items-center justify-center p-6 text-center font-display text-[28px] font-bold text-primary" aria-hidden="true">
+          {entry.place || entry.title}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SlideText({ entry, className, hidden }) {
+  const meta = [entry.place, entry.date].filter(Boolean).join(' \u00b7 ')
+  return (
+    <div className={`motion-reduce:animate-none ${className}`} aria-hidden={hidden || undefined}>
+      <h3 className="m-0 font-display text-title font-bold tracking-[-0.01em] text-heading">{entry.title}</h3>
+      {meta ? <p className="font-label text-[17px] font-medium tracking-[0.01em] text-muted uppercase">{meta}</p> : null}
+      <p className="mt-5 min-h-[7.5em] max-w-[60ch] font-sans text-copy font-medium text-primary max-lg:mt-4 max-lg:min-h-0">{entry.text}</p>
+    </div>
   )
 }
 

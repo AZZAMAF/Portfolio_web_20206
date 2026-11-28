@@ -4,15 +4,18 @@ import SectionTitle from '../ui/SectionTitle/index.js'
 import Icon from '../ui/Icon/index.js'
 
 // Certificates as picture cards (same card language as the portfolio:
-// rounded frame, image, maroon arrow button sitting in a notch) in a row that
-// moves on its own. Autoplay steps one card every few seconds and pauses on
-// hover, keyboard focus, an open lightbox, the pause button, or
-// prefers-reduced-motion. Hidden until the section and at least one
+// rounded frame, image, maroon arrow button sitting in a notch). While
+// playing, the row drifts on its own: cards come in from the right and leave
+// to the left in an endless loop. It pauses on hover, keyboard focus and an
+// open lightbox. The pause button (and prefers-reduced-motion) swaps it for a
+// plain scrollable row with arrows. Hidden until the section and at least one
 // certificate are published.
 
-const AUTOPLAY_MS = 3500
+const SECONDS_PER_CARD = 6
+const CARD_SPACE = 360 // card width + gap, used to fill wide screens
 const ARROW =
   'flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-transparent text-[18px] leading-none text-primary transition-colors duration-200 hover:bg-primary hover:text-white max-md:size-9'
+const ITEM = 'w-[340px] shrink-0 max-md:w-[78vw] max-md:max-w-[300px]'
 
 function Certificates() {
   const { certificates, sections } = useContent()
@@ -22,9 +25,7 @@ function Certificates() {
   const [stopped, setStopped] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const playing = !stopped && !hovered && !focused && openIndex === null && certificates.length > 1
+  const moving = !stopped && certificates.length > 1
 
   const step = (direction) => {
     const row = rowRef.current
@@ -33,23 +34,19 @@ function Certificates() {
     const distance = card ? card.getBoundingClientRect().width + 20 : row.clientWidth * 0.8
     const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4
     const atStart = row.scrollLeft <= 4
-    const behavior = stopped ? 'auto' : 'smooth'
-    if (direction > 0 && atEnd) row.scrollTo({ left: 0, behavior })
-    else if (direction < 0 && atStart) row.scrollTo({ left: row.scrollWidth, behavior })
-    else row.scrollBy({ left: direction * distance, behavior })
+    if (direction > 0 && atEnd) row.scrollTo({ left: 0, behavior: 'smooth' })
+    else if (direction < 0 && atStart) row.scrollTo({ left: row.scrollWidth, behavior: 'smooth' })
+    else row.scrollBy({ left: direction * distance, behavior: 'smooth' })
   }
 
-  useEffect(() => {
-    if (!playing) return undefined
-    const id = window.setInterval(() => {
-      if (!document.hidden) step(1)
-    }, AUTOPLAY_MS)
-    return () => window.clearInterval(id)
-    // step only reads refs and `stopped`, which is false while playing
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing])
-
   if (!intro || certificates.length === 0) return null
+
+  // The moving track holds the list several times so it always overflows a
+  // wide screen; the second half repeats the first, so a -50% shift loops
+  // without a jump. Only the first copy is visible to assistive tech.
+  const copies = Math.max(1, Math.ceil(1800 / (CARD_SPACE * certificates.length)))
+  const half = Array.from({ length: copies }, () => certificates).flat()
+  const track = [...half, ...half]
 
   return (
     <section id="certificates" className="w-full scroll-mt-20 pt-10 pb-24 max-lg:pb-16" aria-labelledby="certificates-title" aria-roledescription="carousel">
@@ -61,33 +58,50 @@ function Certificates() {
               <button type="button" onClick={() => setStopped((v) => !v)} aria-label={stopped ? 'Play certificates' : 'Pause certificates'} className={ARROW}>
                 <Icon name={stopped ? 'play' : 'pause'} size={15} />
               </button>
-              <button type="button" onClick={() => step(-1)} aria-label="Previous certificates" className={ARROW}>
-                &larr;
-              </button>
-              <button type="button" onClick={() => step(1)} aria-label="Next certificates" className={ARROW}>
-                &rarr;
-              </button>
+              {stopped ? (
+                <>
+                  <button type="button" onClick={() => step(-1)} aria-label="Previous certificates" className={ARROW}>
+                    &larr;
+                  </button>
+                  <button type="button" onClick={() => step(1)} aria-label="Next certificates" className={ARROW}>
+                    &rarr;
+                  </button>
+                </>
+              ) : null}
             </div>
           ) : null}
         </div>
       </div>
-      <ul
-        ref={rowRef}
-        className="mx-auto mt-10 flex max-w-wide snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-8 px-8 pt-2 pb-4 [scrollbar-width:none] max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4 [&::-webkit-scrollbar]:hidden"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
-        }}
-        aria-live={playing ? 'off' : 'polite'}
-      >
-        {certificates.map((cert, index) => (
-          <li key={cert.id} className="w-[340px] shrink-0 snap-start max-md:w-[78vw] max-md:max-w-[300px]">
-            <CertificateCard cert={cert} onOpen={() => setOpenIndex(index)} />
-          </li>
-        ))}
-      </ul>
+
+      {moving ? (
+        <div className="group/track mt-10 overflow-hidden pt-2 pb-4 [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] max-lg:mt-6">
+          <ul
+            className={`flex w-max animate-marquee group-hover/track:[animation-play-state:paused] group-focus-within/track:[animation-play-state:paused] ${openIndex !== null ? '[animation-play-state:paused]' : ''}`}
+            style={{ animationDuration: `${track.length * SECONDS_PER_CARD / 2}s` }}
+          >
+            {track.map((cert, index) => {
+              const index0 = index % certificates.length
+              const isCopy = index >= certificates.length
+              return (
+                <li key={`${cert.id}-${index}`} className={`${ITEM} pr-5`} aria-hidden={isCopy || undefined}>
+                  <CertificateCard cert={cert} onOpen={() => setOpenIndex(index0)} tabIndex={isCopy ? -1 : undefined} />
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : (
+        <ul
+          ref={rowRef}
+          className="mx-auto mt-10 flex max-w-wide snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-8 px-8 pt-2 pb-4 [scrollbar-width:none] max-lg:mt-6 max-lg:scroll-px-6 max-lg:px-6 max-xs:scroll-px-4 max-xs:px-4 [&::-webkit-scrollbar]:hidden"
+        >
+          {certificates.map((cert, index) => (
+            <li key={cert.id} className={`${ITEM} snap-start`}>
+              <CertificateCard cert={cert} onOpen={() => setOpenIndex(index)} />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {openIndex !== null ? (
         <Lightbox cert={certificates[openIndex]} closeLabel={intro.close_label} onClose={() => setOpenIndex(null)} />
@@ -96,7 +110,7 @@ function Certificates() {
   )
 }
 
-function CertificateCard({ cert, onOpen }) {
+function CertificateCard({ cert, onOpen, tabIndex }) {
   const meta = [cert.issuer, cert.year].filter(Boolean).join(' \u00b7 ')
   const body = (
     <>
@@ -134,14 +148,14 @@ function CertificateCard({ cert, onOpen }) {
   const cls = 'group block w-full cursor-pointer text-left no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'
   if (cert.image) {
     return (
-      <button type="button" className={cls} aria-haspopup="dialog" onClick={onOpen}>
+      <button type="button" className={cls} aria-haspopup="dialog" onClick={onOpen} tabIndex={tabIndex}>
         {body}
       </button>
     )
   }
   if (cert.credentialUrl) {
     return (
-      <a href={cert.credentialUrl} target="_blank" rel="noreferrer" className={cls}>
+      <a href={cert.credentialUrl} target="_blank" rel="noreferrer" className={cls} tabIndex={tabIndex}>
         {body}
       </a>
     )
