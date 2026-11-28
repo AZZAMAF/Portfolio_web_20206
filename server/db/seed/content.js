@@ -87,38 +87,31 @@ export const certificates = [
 
 export const experience = [
   {
-    title: "Teaching: Design Fundamentals",
-    place: "SMP IT Darajatul Ashfad",
+    title: "Teaching",
+    place: "Darojatul Ashfad Islamic Boarding School",
     date: "2022 - 2023",
-    text: "Guided students through the core principles of design, key elements of visual communication, and practical techniques for designing effectively and accurately.",
+    text: "Being the one who submitted the proposal and made the design and opening of the IDN Mengajar event at Darojatul Ashfad Islamic Boarding School, and also teaching about UI/UX design.",
     image: teachingPhoto,
+  },
+  {
+    title: "IDN Mengajar",
+    place: "Fatonah Islamic Boarding School",
+    date: "TODO",
+    text: "Being the one who submitted the proposal and made the design and opening of the IDN Mengajar event at Fatonah Islamic Boarding School, and also teaching about UI/UX design.",
+    image: workshopPhoto,
+  },
+  {
+    title: "Al Hazen Academy",
+    place: "Al Hazen Academy",
+    date: "TODO",
+    text: "I became a teacher for a course called Al Hazen Academy, which runs both online and offline classes.",
+    image: mentoringPhoto,
   },
   {
     title: "Social Media Manager and Designer",
     place: "PT Beonet",
     date: "TODO",
     text: "Managed content creation and visual branding to boost engagement and strengthen the company's online presence.",
-    image: "",
-  },
-  {
-    title: "Mentoring: Application Interfaces",
-    place: "TODO",
-    date: "TODO",
-    text: "Mentored students in building basic application interfaces, introducing component-based thinking, user interaction flow, and simple front-end logic through hands-on projects.",
-    image: mentoringPhoto,
-  },
-  {
-    title: "Workshop: UI/UX and Front-End",
-    place: "TODO",
-    date: "TODO",
-    text: "Conducted a one-week workshop on UI/UX and front-end implementation, covering layout structure, responsive design, and the Figma-to-interface workflow.",
-    image: workshopPhoto,
-  },
-  {
-    title: "TODO: pesantren program title",
-    place: "TODO",
-    date: "TODO",
-    text: "TODO: description from Azzam",
     image: "",
   },
 ];
