@@ -67,12 +67,12 @@ function Hero() {
                 src={portrait.url}
                 alt=""
                 aria-hidden="true"
-                className="absolute bottom-[12px] left-[calc(50%+40px)] z-2 h-[829px] w-auto max-w-none -translate-x-1/2 object-contain object-bottom opacity-30 blur-[25px] max-lg:hidden"
+                className="absolute bottom-[-23px] left-[calc(50%+40px)] z-2 h-[829px] w-auto max-w-none -translate-x-1/2 object-contain object-bottom opacity-30 blur-[25px] max-lg:hidden"
               />
               <img
                 src={portrait.url}
                 alt={portrait.alt}
-                className="absolute bottom-[43px] left-[calc(50%+13px)] z-2 h-[829px] w-auto max-w-none -translate-x-1/2 object-contain object-bottom animate-fade-in motion-reduce:animate-none max-lg:relative max-lg:bottom-auto max-lg:left-auto max-lg:h-auto max-lg:w-[min(62vw,320px)] max-lg:translate-x-0 max-md:absolute max-md:bottom-0 max-md:left-[52%] max-md:h-[110vw] max-md:w-auto max-md:-translate-x-1/2"
+                className="absolute bottom-[8px] left-[calc(50%+13px)] z-2 h-[829px] w-auto max-w-none -translate-x-1/2 object-contain object-bottom animate-fade-in motion-reduce:animate-none max-lg:relative max-lg:bottom-auto max-lg:left-auto max-lg:h-auto max-lg:w-[min(62vw,320px)] max-lg:translate-x-0 max-md:absolute max-md:bottom-0 max-md:left-[52%] max-md:h-[110vw] max-md:w-auto max-md:-translate-x-1/2"
                 width={portrait.width ?? undefined}
                 height={portrait.height ?? undefined}
                 loading="eager"
