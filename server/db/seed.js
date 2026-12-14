@@ -29,6 +29,19 @@ async function uploadAsset(db, fileName, altText) {
   return row.id
 }
 
+async function insertProject(db, p, sortOrder) {
+  const mockupId = p.image ? await uploadAsset(db, p.image, p.alt || p.title) : null
+  const { rows } = await db.query(
+    `INSERT INTO projects (title, slug, summary, mockup_id, live_url, repo_url, is_published, sort_order)
+     VALUES ($1, $2, $3, $4, $5, $6, true, $7) RETURNING id`,
+    [p.title, slugify(p.title), p.text, mockupId, p.link || null, p.repo || null, sortOrder],
+  )
+  const { rows: category } = await db.query('SELECT id FROM categories WHERE name = $1', [p.category])
+  if (category.length) {
+    await db.query('INSERT INTO project_categories (project_id, category_id) VALUES ($1, $2)', [rows[0].id, category[0].id])
+  }
+}
+
 const isEmpty = async (db, table) => (await db.query(`SELECT 1 FROM ${table} LIMIT 1`)).rowCount === 0
 
 // "2022 - 2023" -> ['2022-01-01', '2023-01-01']. Only the years are shown
@@ -222,7 +235,8 @@ export async function seed({ log = console.log } = {}) {
     }
 
     // ── categories + projects ──
-    if (await isEmpty(db, 'categories')) {
+    const freshCategories = await isEmpty(db, 'categories')
+    if (freshCategories) {
       const categoryIds = new Map()
       for (const [i, name] of projectCategories.slice(1).entries()) {
         const { rows } = await db.query('INSERT INTO categories (name, slug, sort_order) VALUES ($1, $2, $3) RETURNING id', [
@@ -232,21 +246,22 @@ export async function seed({ log = console.log } = {}) {
         ])
         categoryIds.set(name, rows[0].id)
       }
-      if (await isEmpty(db, 'projects')) {
-        for (const [i, p] of projects.entries()) {
-          const link = p.link || null
-          const { rows } = await db.query(
-            `INSERT INTO projects (title, slug, summary, live_url, is_published, sort_order)
-             VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-            [p.title, slugify(p.title), p.text, link, true, i + 1],
-          )
-          if (categoryIds.has(p.category)) {
-            await db.query('INSERT INTO project_categories (project_id, category_id) VALUES ($1, $2)', [rows[0].id, categoryIds.get(p.category)])
-          }
-        }
-        log(`${projects.length} projects seeded`)
-      }
       log(`${categoryIds.size} categories seeded`)
+    }
+    if (freshCategories && (await isEmpty(db, 'projects'))) {
+      for (const [i, p] of projects.entries()) await insertProject(db, p, i + 1)
+      log(`${projects.length} projects seeded`)
+    } else {
+      // An existing database picks up projects marked addIfMissing. They go
+      // in front (sort_order 0) so the order set in the admin is kept.
+      let added = 0
+      for (const p of projects.filter((item) => item.addIfMissing)) {
+        const { rowCount: exists } = await db.query('SELECT 1 FROM projects WHERE slug = $1', [slugify(p.title)])
+        if (exists) continue
+        await insertProject(db, p, 0)
+        added++
+      }
+      if (added) log(`${added} projects added`)
     }
 
     // ── social links (email and WhatsApp come from site_settings) ──
