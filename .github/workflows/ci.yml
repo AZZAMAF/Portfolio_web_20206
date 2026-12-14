@@ -26,7 +26,8 @@ jobs:
       ADMIN_EMAIL: ci@example.com
       ADMIN_PASSWORD: ci-password-123456
       STORAGE_DRIVER: local
-      UPLOAD_DIR: ${{ runner.temp }}/uploads
+      # runner.* is not available in job-level env; GitHub rejects the file.
+      UPLOAD_DIR: /tmp/uploads
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

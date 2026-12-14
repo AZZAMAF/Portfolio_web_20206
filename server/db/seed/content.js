@@ -177,9 +177,22 @@ export const experienceSection = {
   nextLabel: "Next experience",
 };
 
-// Each project: `image` is an imported asset or "" (a styled placeholder is
-// shown until a real mockup is supplied). `link` opens in a new tab.
+// Each project: `image` is a file in seed/assets or "" (a styled placeholder
+// is shown until a real mockup is supplied). `link` is the live site and
+// `repo` the source code; the card opens `link` first in a new tab.
+// Projects marked `addIfMissing` are also added to an existing database on
+// the next db:seed when no project has their slug yet.
 export const projects = [
+  {
+    title: "Retro TV Todo List",
+    category: "Website",
+    text: "A retro TV themed todo list built with React, Vite and Tailwind while learning React. Switch between Man and Woman themes, pick your mood, and enjoy a DVD-style loading screen.",
+    image: "projects/retro-tv-todo.jpg",
+    alt: "Retro TV Todo List in its Man theme (space background, red TV) and Woman theme (pink flowers, maroon TV)",
+    link: "https://todolist-web-beutiful.netlify.app",
+    repo: "https://github.com/AZZAMAF/my-todo-app",
+    addIfMissing: true,
+  },
   {
     title: "Peti Ngemil",
     category: "Web Design",
