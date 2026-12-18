@@ -184,6 +184,16 @@ export const experienceSection = {
 // the next db:seed when no project has their slug yet.
 export const projects = [
   {
+    title: "Sushiman",
+    category: "Landing Page",
+    text: "A Japanese food delivery landing page built with HTML, CSS and JavaScript on Vite, with scroll animations from AOS. A bold split hero pairs a sushi illustration with a serif headline and clear order buttons.",
+    image: "projects/sushiman.jpg",
+    alt: "Sushiman landing page hero: chopsticks holding salmon nigiri on a red panel beside the headline Feel the taste of Japanese Food",
+    link: "https://shushi-project-ma6u.netlify.app",
+    repo: "https://github.com/AZZAMAF/Shushi-project",
+    addIfMissing: true,
+  },
+  {
     title: "Retro TV Todo List",
     category: "Website",
     text: "A retro TV themed todo list built with React, Vite and Tailwind while learning React. Switch between Man and Woman themes, pick your mood, and enjoy a DVD-style loading screen.",
